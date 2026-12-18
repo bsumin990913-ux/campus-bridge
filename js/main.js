@@ -90,8 +90,22 @@
   onceIn($$('.tr-fig'), { rootMargin: '0px 0px -10% 0px' });
 
   /* 스크롤 연동: 기능 면 겹침, 도입 길 그리기 */
-  const panels = $$('.ft-panel'), track = $('.pc-track');
+  const panels = $$('.ft-panel');
   const clamp01 = v => Math.min(1, Math.max(0, v));
+  /* 도입 길: mindmarket ProcessCallout 의 타임라인 순서와 길이를 그대로 쓴다
+     main-path-1 .4 → overlap-path .4 → main-path-2 .4 → overlap-end .2, 그림자는 끝나기 .25 전부터 .15 */
+  const road = $('.pc-road'), cards = $('.pc-cards'), pic = $('.pc-pic');
+  const steps = [['1', 0, .4], ['2', .4, .4], ['3', .8, .4], ['4', 1.2, .2]]
+    .map(([k, at, len]) => [$('.pc-path[data-path="' + k + '"]'), at, len]);
+  const drawRoad = t => {
+    steps.forEach(([el, at, len]) => {
+      const d = clamp01((t - at) / len);
+      el.style.setProperty('--d', d.toFixed(4));
+      el.classList.toggle('is-on', d > .001);
+    });
+    road.style.setProperty('--shade', clamp01((t - 1.15) / .15).toFixed(3));
+  };
+  const narrow = matchMedia('(max-width: 768px)');
   const fitSticky = () => panels.forEach(p => { p.style.top = Math.min(0, innerHeight - p.offsetHeight) + 'px'; });
   let ticking = false;
   const onScroll = () => {
@@ -104,14 +118,19 @@
       const k = 1 - clamp01((vh - top) / vh);
       p.firstElementChild.style.transform = k ? `translate3d(0,${(k * 45).toFixed(2)}%,0)` : '';
     });
-    if (track && !still) {
-      const r = track.getBoundingClientRect();
-      track.style.setProperty('--p', clamp01((vh * .9 - r.top) / (r.height * .9)).toFixed(3));
+    if (road && !still) {
+      const r = road.getBoundingClientRect();
+      /* 원본 data-scroll-offset="10%,70%": 길 윗변이 화면 아래 10% 지점에 오면 그리기 시작 */
+      drawRoad(1.4 * clamp01((vh * .9 - r.top) / (vh * .6 + r.height * .5)));
+      /* 원본 data-scroll-speed="0.2", 768px 이하는 움직이지 않음 */
+      pic.style.setProperty('--py', narrow.matches ? '0px' : ((r.top + r.height / 2 - vh / 2) * .2).toFixed(1) + 'px');
+      const c = cards.getBoundingClientRect();
+      cards.style.setProperty('--progress', clamp01((vh - c.top) / (vh + c.height)).toFixed(3));
     }
     $('.up').classList.toggle('is-on', scrollY > vh);
   };
   const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
-  if (track && !still) track.style.setProperty('--p', 0);
+  if (road && still) drawRoad(1.4);
   fitSticky();
   onScroll();
   addEventListener('scroll', ask, { passive: true });
