@@ -1,0 +1,1674 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>캠퍼스브릿지(가칭) 구축 기획안 | 부산·경남 산학 현장실습 플랫폼</title>
+<meta name="description" content="부산·경남 대학·기업·대학생을 연결하는 산학 현장실습 플랫폼 사업 구조 및 단계별 시스템 구축 기획안입니다.">
+<meta name="robots" content="noindex">
+<link rel="preload" href="fonts/Pretendard-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 36 24%22%3E%3Cpath d=%22M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8%22 fill=%22none%22 stroke=%22%230078ff%22 stroke-width=%223.4%22/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Pretendard";font-weight:400;font-display:swap;src:local("Pretendard Regular"),local("Pretendard-Regular"),url("fonts/Pretendard-Regular.woff2") format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:600;font-display:swap;src:local("Pretendard SemiBold"),local("Pretendard-SemiBold"),url("fonts/Pretendard-SemiBold.woff2") format("woff2")}
+@font-face{font-family:"Pretendard";font-weight:700;font-display:swap;src:local("Pretendard Bold"),local("Pretendard-Bold"),url("fonts/Pretendard-Bold.woff2") format("woff2")}
+
+:root{
+  /* doosanrobotics-clone 실제 토큰 */
+  --doosan-dark:#151515;
+  --doosan-body:#444444;
+  --doosan-gray:#666666;
+  --doosan-blue:#005eb8;
+  --doosan-bg:#f4f5f7;
+  --doosan-border:#e0e0e0;
+
+  /* socarbrand-clone 실제 토큰 */
+  --socar-dark:rgb(20,26,36);     /* #141a24 */
+  --socar-card:rgb(32,40,54);     /* #202836 */
+  --socar-blue:rgb(0,120,255);    /* #0078ff */
+  --socar-gray3:rgb(203,209,220); /* #cbd1dc */
+  --socar-gray5:rgb(153,161,177); /* #99a1b1 */
+
+  --pad-l:136px;
+  --pad-r:104px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --spring:cubic-bezier(.16,1.18,.3,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  padding:0;
+  overflow:hidden;
+  background:#0a0d12;
+  color:var(--doosan-dark);
+  font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  line-height:1.6;
+  letter-spacing:-.035em;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1,h2,h3,h4{font-weight:600;text-wrap:balance}
+p,li,dd{text-wrap:pretty}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;letter-spacing:inherit;text-align:left;background:none;border:0;padding:0;cursor:pointer}
+img{display:block;max-width:100%}
+:where(a,button,[tabindex]):focus-visible{outline:3px solid var(--socar-blue);outline-offset:3px}
+
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ---------- 상단 슬라이드 진행률 바 ---------- */
+.progress-track{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:4px;
+  z-index:70;
+  background:rgba(255,255,255,.08);
+  pointer-events:none;
+}
+.progress-fill{
+  height:100%;
+  width:10%;
+  background:linear-gradient(90deg,#005eb8,#0078ff,#54a8ff);
+  box-shadow:0 0 14px rgba(0,120,255,.65);
+  transition:width .55s var(--ease);
+}
+
+/* ---------- 1920x1080 고정 16:9 무대 ---------- */
+.viewport{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  background:#0a0d12;
+}
+.deck{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:1920px;
+  height:1080px;
+  transform-origin:center center;
+  overflow:hidden;
+}
+
+.slide{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  background:#fff;
+  color:var(--doosan-dark);
+  overflow:hidden;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:scale(.986);
+  transition:opacity .42s var(--ease), transform .52s var(--ease), visibility .42s;
+}
+.slide.is-active{
+  opacity:1;
+  visibility:visible;
+  pointer-events:auto;
+  transform:scale(1);
+}
+.slide-dark{
+  background:var(--socar-dark);
+  color:#fff;
+}
+
+/* 순차 리빌 애니메이션 */
+.slide [data-a]{
+  opacity:0;
+  transform:translateY(26px);
+  transition:opacity .62s var(--ease), transform .68s var(--ease);
+}
+.slide.is-in [data-a]{opacity:1;transform:none}
+.slide.is-in [data-a="1"]{transition-delay:.05s}
+.slide.is-in [data-a="2"]{transition-delay:.13s}
+.slide.is-in [data-a="3"]{transition-delay:.22s}
+.slide.is-in [data-a="4"]{transition-delay:.32s}
+
+/* 카드 단위 스태거드 리빌 */
+.slide [data-stagger]{
+  opacity:0;
+  transform:translateY(32px) scale(.97);
+  transition:opacity .6s var(--ease), transform .66s var(--ease), box-shadow .28s var(--ease), border-color .24s var(--ease);
+}
+.slide.is-in [data-stagger]{opacity:1;transform:none}
+.slide.is-in [data-stagger="1"]{transition-delay:.12s}
+.slide.is-in [data-stagger="2"]{transition-delay:.19s}
+.slide.is-in [data-stagger="3"]{transition-delay:.26s}
+.slide.is-in [data-stagger="4"]{transition-delay:.33s}
+.slide.is-in [data-stagger="5"]{transition-delay:.40s}
+
+/* 3D 에셋 팝인 + 상시 무중력 부유 + 3D 패럴랙스 컨테이너 */
+.art-stage{
+  flex:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  perspective:900px;
+  opacity:0;
+  transform:translateY(24px) scale(.86) rotate(-3deg);
+  transition:opacity .7s var(--ease) .14s, transform .82s var(--spring) .14s;
+}
+.slide.is-in .art-stage{
+  opacity:1;
+  transform:none;
+}
+.art-tilt{
+  will-change:transform;
+  transition:transform .22s ease-out;
+}
+@keyframes float3d{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-12px) rotate(1.1deg)}
+}
+.art-float{
+  animation:float3d 5.4s ease-in-out infinite;
+  will-change:transform;
+}
+.art-float.is-slow{animation-duration:6.4s}
+
+/* 카드 호버 리프트 (발표 시 포인트 짚기용) */
+@media(hover:hover){
+  .tri-panel:hover,
+  .flow-card:hover,
+  .ba-card:hover,
+  .asset-tile:hover,
+  .wall-card:hover,
+  .rev-card:hover,
+  .mvp-card:hover,
+  .road-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 20px 44px rgba(0,0,0,.14);
+  }
+  .slide-dark .flow-card:hover,
+  .slide-dark .asset-tile:hover,
+  .slide-dark .rev-card:hover,
+  .slide-dark .road-card:hover{
+    box-shadow:0 24px 52px rgba(0,0,0,.42), 0 0 0 1px rgba(107,180,255,.32);
+  }
+}
+
+/* ---------- 최소화된 상단 바 (선 없음, 여백으로 정돈) ---------- */
+.topbar{
+  flex:none;
+  height:86px;
+  padding:0 var(--pad-r) 0 var(--pad-l);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.brand{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  font-size:21px;
+  font-weight:700;
+  letter-spacing:-.025em;
+}
+.brand svg{
+  width:30px;
+  height:20px;
+  fill:none;
+  stroke:var(--socar-blue);
+  stroke-width:3.2;
+}
+.slide-dark .brand svg{stroke:#fff}
+.top-meta{
+  font-size:18px;
+  font-weight:400;
+  color:var(--doosan-gray);
+  font-variant-numeric:tabular-nums;
+}
+.slide-dark .top-meta{color:var(--socar-gray5)}
+
+/* ---------- 공통 슬라이드 바디 & 헤더 ---------- */
+.stage-inner{
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:16px var(--pad-r) 56px var(--pad-l);
+}
+.head-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:36px;
+}
+.head-copy{min-width:0;max-width:1240px}
+.section-badge{
+  font-size:20px;
+  font-weight:600;
+  color:var(--doosan-dark);
+  margin-bottom:12px;
+}
+.slide-dark .section-badge{color:var(--socar-blue)}
+.section-heading{
+  font-size:48px;
+  font-weight:600;
+  line-height:1.3;
+  letter-spacing:-.035em;
+  color:var(--doosan-dark);
+  margin-bottom:12px;
+}
+.slide-dark .section-heading{color:#fff}
+.section-text{
+  font-size:22px;
+  font-weight:400;
+  line-height:1.5;
+  color:var(--doosan-body);
+}
+.slide-dark .section-text{color:var(--socar-gray3)}
+.section-text strong{font-weight:600;color:var(--doosan-blue)}
+.slide-dark .section-text strong{color:#6bb4ff}
+
+.head-art{
+  flex:none;
+  width:228px;
+  height:208px;
+  margin:-18px 0 -14px;
+  object-fit:contain;
+  filter:drop-shadow(0 20px 34px rgba(0,0,0,.16));
+}
+.slide-dark .head-art{
+  filter:drop-shadow(0 24px 40px rgba(0,120,255,.28));
+}
+
+[data-slide="11"] .art-stage{position:relative;z-index:1}
+[data-slide="11"] .head-art{width:270px;height:254px;margin:0 0 -62px}
+
+.foot-note{
+  font-size:19px;
+  line-height:1.5;
+  color:var(--doosan-gray);
+}
+.slide-dark .foot-note{color:var(--socar-gray5)}
+
+/* 두산로보틱스 .cate 실제 수치 (4px 라운드, 1px 보더, 직각 아웃라인 태그) */
+.cate-tag{
+  flex:none;
+  display:inline-flex;
+  align-items:center;
+  font-size:16px;
+  font-weight:600;
+  line-height:1;
+  padding:8px 14px;
+  border-radius:4px;
+  border:1px solid var(--doosan-blue);
+  color:var(--doosan-blue);
+  background:#fff;
+  white-space:nowrap;
+}
+.cate-tag.is-solid{
+  background:var(--socar-blue);
+  border-color:var(--socar-blue);
+  color:#fff;
+}
+.cate-tag.is-dark{
+  border-color:var(--doosan-dark);
+  color:var(--doosan-dark);
+}
+.cate-tag.is-on-dark{
+  background:transparent;
+  border-color:rgba(255,255,255,.35);
+  color:#fff;
+}
+.cate-tag.is-on-blue{
+  background:#fff;
+  border-color:#fff;
+  color:var(--doosan-blue);
+}
+
+/* ---------- Slide 01: 표지 (socarbrand 풀스크린 타이포 + 3D 브릿지 + 솔리드 블루 블록) ---------- */
+.cover-wrap{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 620px;
+  gap:64px;
+  padding:12px var(--pad-r) 64px var(--pad-l);
+  align-items:center;
+}
+.cover-main{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.cover-kicker{
+  font-size:22px;
+  font-weight:600;
+  color:var(--socar-blue);
+  margin-bottom:24px;
+  letter-spacing:-.02em;
+}
+.cover-h1{
+  font-size:84px;
+  font-weight:700;
+  line-height:1.18;
+  letter-spacing:-.035em;
+  color:#fff;
+}
+.cover-h1 span{display:block}
+.cover-lead{
+  margin-top:30px;
+  font-size:25px;
+  line-height:1.58;
+  color:var(--socar-gray3);
+  max-width:780px;
+  font-weight:400;
+}
+.cover-meta-row{
+  margin-top:44px;
+  padding-top:26px;
+  border-top:1px solid rgba(255,255,255,.16);
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:24px;
+  max-width:780px;
+}
+.cover-meta-row div{min-width:0}
+.cover-meta-row dt{
+  font-size:16px;
+  color:var(--socar-gray5);
+  margin-bottom:4px;
+}
+.cover-meta-row dd{
+  font-size:20px;
+  font-weight:600;
+  color:#fff;
+}
+
+.cover-side{
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+  align-items:stretch;
+}
+.cover-visual{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:0;
+}
+.cover-visual img{
+  width:580px;
+  height:432px;
+  object-fit:contain;
+  filter:drop-shadow(0 28px 48px rgba(0,120,255,.32));
+}
+.cover-block{
+  background:var(--socar-blue);
+  color:#fff;
+  border-radius:8px;
+  padding:34px 38px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+.cover-block-title{
+  font-size:18px;
+  font-weight:600;
+  color:rgba(255,255,255,.82);
+}
+.cover-specs{
+  display:grid;
+  gap:16px;
+}
+.cover-spec{
+  padding-top:15px;
+  border-top:1px solid rgba(255,255,255,.24);
+  display:grid;
+  grid-template-columns:138px minmax(0,1fr);
+  gap:16px;
+  align-items:baseline;
+}
+.cover-spec:first-child{padding-top:0;border-top:0}
+.cover-spec dt{
+  font-size:16px;
+  font-weight:400;
+  color:rgba(255,255,255,.8);
+}
+.cover-spec dd{
+  font-size:21px;
+  font-weight:700;
+  line-height:1.35;
+  color:#fff;
+}
+
+/* ---------- Slide 03: 학생·회사·학교가 보는 화면 (솔리드 블루 면 + 흰 화면 3개) ---------- */
+.slide.s-view{background:var(--doosan-blue);color:#fff}
+.s-view .brand svg{stroke:#fff}
+.s-view .top-meta,.s-view .section-badge,.s-view .section-text,.s-view .foot-note{color:#fff}
+.view-grid{display:grid;grid-template-columns:400px minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:stretch;min-height:650px}
+.view-col{min-width:0;display:flex;flex-direction:column}
+.view-col > h3{font-size:28px;line-height:1.35;margin-bottom:14px}
+.view-screen{flex:1;display:flex;flex-direction:column;background:#fff;color:var(--doosan-dark);border-radius:12px;padding:26px 28px;font-size:19px;line-height:1.45}
+.view-screen.is-phone{border:10px solid var(--doosan-dark);border-radius:36px;padding:24px 24px 22px}
+.view-title{font-size:24px;font-weight:700;line-height:1.35}
+.view-sub{font-size:18px;color:var(--doosan-gray);margin-top:4px}
+.view-label{font-size:18px;font-weight:700;color:var(--doosan-blue);margin-top:20px}
+.view-list{margin-top:6px}
+.view-list li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--doosan-border)}
+.view-list b{flex:none;font-weight:700}
+.view-list .ic{flex:none;width:24px;height:24px;padding:4px;border-radius:4px;background:var(--socar-blue);stroke:#fff;stroke-width:3;fill:none}
+.view-list em{margin-left:auto;font-style:normal;font-weight:600;color:var(--doosan-blue);white-space:nowrap}
+.view-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px;background:var(--doosan-bg);border-radius:6px;text-align:center;font-size:18px}
+.view-tabs span{min-width:0;padding:9px 0}
+.view-tabs .on{background:var(--doosan-dark);color:#fff;border-radius:6px;font-weight:600}
+.view-act{margin-top:auto;padding:13px 0;border-radius:6px;background:var(--socar-blue);color:#fff;font-size:20px;font-weight:700;text-align:center}
+.view-sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px;border-top:2px solid var(--doosan-dark);border-bottom:1px solid var(--doosan-border)}
+.view-sum div{min-width:0;padding:12px 0;font-size:18px}
+.view-sum b{display:block;font-size:36px;line-height:1.2}
+.view-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:10px;font-size:18px;text-align:left}
+.view-table th,.view-table td{padding:10px 0;border-bottom:1px solid var(--doosan-border);font-weight:400}
+.view-table th{color:var(--doosan-gray)}
+.view-table .no{color:#c62828;font-weight:700}
+
+/* ---------- Slide 03: 보유 자산 (socarbrand 비대칭 2단 + 타이트 2x2 + 베이어 망점) ---------- */
+.asset-split{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:500px minmax(0,1fr);
+  gap:68px;
+  padding:16px var(--pad-r) 64px var(--pad-l);
+  align-items:center;
+}
+.asset-left{
+  display:flex;
+  flex-direction:column;
+  gap:28px;
+}
+.asset-h2{
+  font-size:50px;
+  font-weight:600;
+  line-height:1.28;
+  letter-spacing:-.035em;
+  color:#fff;
+}
+.asset-lead{
+  font-size:22px;
+  line-height:1.6;
+  color:var(--socar-gray3);
+  font-weight:400;
+}
+.asset-note{
+  padding-top:24px;
+  border-top:1px solid rgba(255,255,255,.16);
+  font-size:17px;
+  line-height:1.6;
+  color:var(--socar-gray5);
+}
+
+.asset-matrix{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;
+  align-items:stretch;
+}
+.asset-tile{
+  position:relative;
+  min-width:0;
+  background:var(--socar-card);
+  border-radius:8px;
+  padding:34px 36px;
+  display:flex;
+  flex-direction:column;
+  gap:26px;
+  overflow:hidden;
+}
+.asset-tile > :not(.tr-dither){position:relative;z-index:1}
+.asset-tile.is-blue{
+  background:var(--socar-blue);
+  color:#fff;
+}
+.tr-dither{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:0;
+  width:100%;
+  height:42%;
+  opacity:.22;
+  pointer-events:none;
+}
+.asset-tile.is-blue .tr-dither{opacity:.18}
+.asset-tile-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:16px;
+}
+.asset-fig{
+  display:inline-flex;
+  align-items:baseline;
+  gap:6px;
+}
+.asset-num{
+  font-size:86px;
+  font-weight:700;
+  line-height:.92;
+  letter-spacing:-.04em;
+  color:#fff;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.asset-unit{
+  font-size:26px;
+  font-weight:600;
+  color:rgba(255,255,255,.85);
+}
+.asset-word{
+  font-size:42px;
+  font-weight:700;
+  line-height:1.15;
+  letter-spacing:-.03em;
+  color:#fff;
+}
+.asset-tag{
+  font-size:16px;
+  font-weight:600;
+  color:var(--socar-gray5);
+  white-space:nowrap;
+}
+.asset-tile.is-blue .asset-tag{color:rgba(255,255,255,.84)}
+
+.asset-body h3{
+  font-size:25px;
+  font-weight:600;
+  color:#fff;
+  margin-bottom:10px;
+}
+.asset-body p{
+  font-size:19px;
+  line-height:1.56;
+  color:var(--socar-gray3);
+}
+.asset-tile.is-blue .asset-body p{color:rgba(255,255,255,.92)}
+
+.asset-matrix.is-simple .asset-tile{min-height:340px;justify-content:space-between}
+.is-simple .asset-body h3{font-size:30px}
+.is-simple .asset-body p{font-size:22px}
+.is-simple .asset-word{font-size:52px}
+
+/* ---------- Slide 07: 비용 (3칸 큰 글자) ---------- */
+.pay-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.pay-card{min-width:0;min-height:360px;border-radius:8px;padding:38px 40px;display:flex;flex-direction:column}
+.pay-card{background:var(--doosan-bg)}
+.pay-card h3{font-size:32px}
+.pay-card b{margin-top:auto;font-size:76px;font-weight:700;line-height:1.15;white-space:nowrap}
+.pay-card p{margin-top:14px;font-size:24px}
+.pay-card.is-blue{background:var(--doosan-blue);color:#fff}
+.pay-next{display:flex;align-items:center;gap:40px;padding:24px 0;border-top:2px solid var(--doosan-dark);font-size:24px}
+.pay-next b{font-weight:700}
+
+/* ---------- Slide 08: 대표님 의사결정 요청 + 랜딩 시안 연결 (화이트, 비대칭 2단) ---------- */
+.decide-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.32fr) 540px;
+  gap:36px;
+  align-items:stretch;
+}
+.check-list{
+  display:grid;
+  gap:14px;
+  align-content:center;
+}
+.check-btn{
+  display:grid;
+  grid-template-columns:36px minmax(0,1fr);
+  gap:18px;
+  align-items:start;
+  padding:22px 26px;
+  border-radius:6px;
+  background:var(--doosan-bg);
+  border:2px solid transparent;
+  transition:border-color .2s var(--ease), background-color .2s var(--ease);
+}
+.check-btn:hover{border-color:var(--doosan-blue);background:#eef4fc}
+.check-btn[aria-pressed="true"]{
+  background:#edf4ff;
+  border-color:var(--socar-blue);
+}
+.check-box{
+  width:32px;
+  height:32px;
+  margin-top:2px;
+  border-radius:6px;
+  border:2px solid var(--doosan-gray);
+  background:#fff;
+  display:grid;
+  place-items:center;
+  color:transparent;
+  transition:background-color .2s, border-color .2s, color .2s;
+}
+.check-btn[aria-pressed="true"] .check-box{
+  background:var(--socar-blue);
+  border-color:var(--socar-blue);
+  color:#fff;
+  animation:check-pop .32s var(--spring);
+}
+@keyframes check-pop{
+  0%{transform:scale(.82)}
+  60%{transform:scale(1.18)}
+  100%{transform:scale(1)}
+}
+.check-status{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-left:16px;
+  padding:6px 14px;
+  border-radius:4px;
+  background:var(--doosan-bg);
+  color:var(--doosan-dark);
+  font-size:17px;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  vertical-align:middle;
+  transition:background-color .25s, color .25s;
+}
+.check-status.is-done{
+  background:var(--socar-blue);
+  color:#fff;
+}
+.check-copy b{
+  display:block;
+  font-size:22px;
+  font-weight:700;
+  line-height:1.35;
+  color:var(--doosan-dark);
+  margin-bottom:6px;
+}
+.check-copy span{
+  display:block;
+  font-size:18px;
+  line-height:1.5;
+  color:var(--doosan-body);
+}
+
+/* ---------- 구축 기획안 본문 (2~10장) ---------- */
+/* 2장: 연결 그림 */
+.map-grid{display:grid;grid-template-columns:minmax(0,1fr) 190px 520px 190px minmax(0,1fr);grid-template-rows:310px 110px 190px;justify-items:stretch}
+.map-node{min-width:0;border-radius:8px;background:var(--doosan-dark);color:#fff;padding:36px 38px;display:flex;flex-direction:column;justify-content:center}
+.map-node h3{font-size:48px;line-height:1.2;margin-bottom:12px}
+.map-node p{font-size:25px;line-height:1.5}
+.map-hub{border-radius:8px;background:var(--doosan-blue);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.map-hub b{font-size:60px;line-height:1.2;white-space:nowrap}
+.map-hub span{font-size:25px}
+.map-line,.map-down{position:relative;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--doosan-blue)}
+.map-line::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--doosan-blue)}
+.map-line span{position:relative;transform:translateY(-32px);white-space:nowrap}
+.map-down{grid-column:3}
+.map-down::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:6px;margin-left:-3px;background:var(--doosan-blue)}
+.map-down span{position:relative;transform:translateX(80px);white-space:nowrap}
+.n-stud{grid-column:2 / 5;flex-direction:row;align-items:center;justify-content:center;gap:36px}
+.n-stud h3{margin:0}
+/* 역할별 물건: 칸 오른쪽 위로 걸쳐 놓음 */
+.map-node{position:relative}
+.map-art{position:absolute;right:22px;bottom:calc(100% - 78px);filter:drop-shadow(0 18px 26px rgba(0,0,0,.28))}
+.map-art img{display:block;width:auto;height:250px}
+.n-stud{justify-content:flex-start;padding-left:56px}
+.n-stud .map-art{right:56px;bottom:24px}
+.n-stud .map-art img{height:236px}
+
+/* 왜 필요한가 */
+.why-def{display:flex;align-items:center;gap:48px;padding:30px 40px;border-radius:8px;background:var(--doosan-dark);color:#fff}
+.why-def b{flex:none;font-size:44px;line-height:1.2}
+.why-def p{font-size:25px;line-height:1.5}
+.why-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0 8px;text-align:left}
+.why-table th:first-child{width:220px}
+.why-table th,.why-table td{padding:22px 32px;font-size:27px;font-weight:400;background:#fff}
+.why-table thead th{padding:4px 32px;font-size:22px;font-weight:700;background:none}
+.why-table tbody th{font-size:34px;font-weight:700}
+.why-table .is-new{background:var(--doosan-blue);color:#fff;font-weight:700}
+.why-ans{display:flex;align-items:baseline;gap:32px;padding-top:22px;border-top:4px solid var(--doosan-dark);font-size:25px}
+.why-ans b{flex:none}
+/* 화면 장의 시기 표시 */
+.view-col > h3 .ph{display:inline-block;margin-left:12px;vertical-align:4px}
+.slide-dark .view-col > h3 .p1{background:#fff;color:var(--doosan-blue);border-color:#fff}
+.slide-dark .view-col > h3 .p2{background:none;color:#fff;border-color:#fff}
+.view-report{margin-top:16px;font-size:18px;font-weight:600;text-align:center;text-decoration:underline;text-underline-offset:4px}
+.plan-left{display:flex;flex-direction:column;gap:16px}
+.plan-left .plan-list{flex:1}
+.plan-gate{padding:20px 36px;border:2px solid #fff;border-radius:8px;color:#fff}
+.plan-gate b{font-size:22px}
+.plan-gate p{margin-top:2px;font-size:23px}
+
+/* 3장: 다섯 단계 */
+.step-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.step-cell{min-width:0;min-height:500px;padding:44px 56px 40px 60px;background:var(--socar-card);color:#fff;display:flex;flex-direction:column;clip-path:polygon(0 0,calc(100% - 36px) 0,100% 50%,calc(100% - 36px) 100%,0 100%,36px 50%)}
+.step-cell:first-child{padding-left:40px;clip-path:polygon(0 0,calc(100% - 36px) 0,100% 50%,calc(100% - 36px) 100%,0 100%)}
+.step-cell.is-blue{background:var(--doosan-blue)}
+.step-cell > b{font-size:88px;line-height:1}
+.step-who{margin-top:auto;font-size:21px;font-weight:600;color:var(--socar-gray3)}
+.step-cell.is-blue .step-who{color:#fff}
+.step-cell h3{font-size:36px;line-height:1.35;white-space:nowrap}
+.step-cell p{margin-top:12px;min-height:105px;font-size:22px;line-height:1.55}
+
+/* 4장: 기능 목록 */
+.feat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px}
+.feat-col{min-width:0;border-top:6px solid var(--doosan-dark);padding-top:22px;min-height:590px}
+.feat-col h3{font-size:36px;margin-bottom:12px}
+.feat-col li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--doosan-border);font-size:23px}
+.ph{flex:none;font-style:normal;font-size:18px;font-weight:700;line-height:1;padding:8px 11px;border-radius:4px;border:1px solid var(--doosan-blue)}
+.ph.p1{background:var(--doosan-blue);color:#fff}
+.ph.p2{background:#fff;color:var(--doosan-blue)}
+.ph.p3{background:#fff;color:var(--doosan-gray);border-color:var(--doosan-gray)}
+
+/* 5장: 화면 구조도 */
+.tree{padding-bottom:20px}
+.tree-root{width:420px;margin:0 auto;padding:20px 0;border-radius:8px;background:#fff;color:var(--doosan-dark);font-size:30px;font-weight:700;text-align:center}
+.tree-cols{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding-top:80px}
+.tree-cols::before{content:"";position:absolute;top:0;left:50%;width:4px;height:40px;margin-left:-2px;background:var(--socar-blue)}
+.tree-cols::after{content:"";position:absolute;top:38px;left:calc((100% - 84px) / 8);right:calc((100% - 84px) / 8);height:4px;background:var(--socar-blue)}
+.tree-col{position:relative;min-width:0;text-align:center}
+.tree-col::before{content:"";position:absolute;top:-40px;left:50%;width:4px;height:40px;margin-left:-2px;background:var(--socar-blue)}
+.tree-col h3{padding:16px 0;border-radius:8px;background:var(--doosan-blue);color:#fff;font-size:32px;line-height:1.35}
+.tree-col li{margin-top:10px;padding:12px 0;border-radius:6px;background:var(--socar-card);color:#fff;font-size:24px;line-height:1.4}
+
+/* 6~8장: 화면 모양 */
+.view-grid.is-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:44px;min-height:690px}
+.view-list.is-job li{padding:18px 0}
+.view-list small{display:block;margin-top:4px;font-size:18px;color:var(--doosan-gray)}
+.view-field{margin-top:16px;padding:12px 16px;border-radius:6px;background:var(--doosan-bg);font-weight:600}
+.view-time{margin:44px 0 36px;font-size:88px;font-weight:700;line-height:1.1;text-align:center;font-variant-numeric:tabular-nums}
+.view-area{margin-top:8px;padding:14px 16px;min-height:112px;border:1px solid var(--doosan-border);border-radius:6px}
+.view-off{flex:none;width:24px;height:24px;border:2px solid var(--doosan-gray);border-radius:4px}
+.s-corp{background:var(--doosan-bg)}
+.corp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto;gap:22px 40px;min-height:650px}
+.corp-grid .c-main{grid-row:1 / 3}
+.corp-grid .view-screen{border:2px solid var(--doosan-dark);font-size:21px}
+.corp-grid .view-table{margin-top:0;font-size:20px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;min-height:640px}
+.view-screen.is-app{flex-direction:row;padding:0;overflow:hidden}
+.app-side{flex:none;width:200px;padding:20px 0;background:var(--doosan-dark);color:#fff}
+.app-side li{padding:14px 22px;font-size:19px}
+.app-side .on{background:var(--doosan-blue);font-weight:700}
+.app-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:26px 30px}
+.app-main .view-sum{margin-top:0}
+.view-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:auto}
+.view-act.is-line{background:#fff;color:var(--doosan-dark);box-shadow:inset 0 0 0 2px var(--doosan-dark)}
+
+/* 13장: 준비 표 */
+.need-table{width:100%;table-layout:fixed;border-collapse:collapse;border-top:6px solid var(--doosan-dark);text-align:left}
+.need-table th,.need-table td{padding:22px 0;border-bottom:1px solid var(--doosan-border);font-size:26px;font-weight:400}
+.need-table thead th{padding:16px 0;font-size:20px;color:var(--doosan-gray)}
+.need-table th:first-child{width:330px}
+.need-table th:last-child{width:430px}
+.need-table tbody th{font-size:32px;font-weight:700}
+.need-tag{display:inline-block;padding:9px 16px;border-radius:4px;border:2px solid var(--doosan-dark);font-size:21px;font-weight:700;line-height:1.3}
+.need-tag.is-ok{background:var(--doosan-blue);border-color:var(--doosan-blue);color:#fff}
+
+/* 10장: 기능을 만드는 방법 */
+.how-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;text-align:left}
+.how-col{min-width:0;padding:36px 44px 20px;background:var(--doosan-bg,#f4f5f7);color:var(--doosan-dark)}
+.how-col.is-link{background:#141a24;color:#fff}
+.how-col > h3{font-size:36px;font-weight:700;line-height:1.3;padding-bottom:22px;border-bottom:4px solid currentColor}
+.how-col ul{list-style:none;margin:0;padding:0}
+.how-col li{padding:20px 0;border-bottom:1px solid #d3d7de}
+.how-col.is-link li{border-color:#3a4558}
+.how-col li:last-child{border-bottom:0}
+.how-name{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:29px;font-weight:700;line-height:1.3}
+.how-col p{margin:8px 0 0;font-size:24px;line-height:1.5;word-break:keep-all;text-wrap:pretty}
+
+/* 14장: 순서와 결정 */
+.plan-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:stretch}
+.plan-list{display:grid;gap:16px}
+.plan-row{min-width:0;display:grid;grid-template-columns:120px minmax(0,1fr) auto;align-items:center;gap:20px;min-height:150px;padding:18px 36px;border-radius:8px;background:var(--socar-card);color:#fff}
+.plan-row.is-blue{background:var(--doosan-blue)}
+.plan-row > b{font-size:52px;white-space:nowrap}
+.plan-row h3{font-size:32px}
+.plan-row p{margin-top:4px;font-size:23px}
+.plan-row em{font-style:normal;font-size:21px;font-weight:700;white-space:nowrap}
+.plan-ask{display:flex;flex-direction:column;gap:18px}
+.plan-ask h3{font-size:30px}
+.plan-ask .check-list{flex:1;align-content:stretch}
+.plan-ask .check-btn{align-items:center;padding:18px 26px}
+.plan-ask .check-copy b{font-size:26px;margin-bottom:2px}
+.plan-ask .check-copy span{font-size:20px}
+
+/* ---------- 좌측 엣지 인디케이터 (.anchor) ---------- */
+.anchor{
+  position:fixed;
+  left:32px;
+  top:50%;
+  transform:translateY(-50%);
+  z-index:50;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.anchor-btn{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:5px 0;
+  color:var(--doosan-dark);
+}
+.anchor.on-dark .anchor-btn{color:#fff}
+.anchor-bar{
+  width:28px;
+  height:3px;
+  border-radius:2px;
+  background:currentColor;
+  opacity:.25;
+  transform:scaleX(.42);
+  transform-origin:left center;
+  transition:transform .28s var(--ease), opacity .28s, background-color .28s;
+}
+.anchor-btn[aria-current="step"] .anchor-bar{
+  opacity:1;
+  background:var(--socar-blue);
+  transform:scaleX(1);
+}
+.anchor-btn:hover .anchor-bar{opacity:.75;transform:scaleX(.85)}
+.anchor-label{
+  font-size:14px;
+  font-weight:600;
+  white-space:nowrap;
+  opacity:0;
+  transform:translateX(-6px);
+  transition:opacity .2s, transform .2s var(--ease);
+  pointer-events:none;
+}
+.anchor:hover .anchor-label,
+.anchor-btn:focus-visible .anchor-label{opacity:.88;transform:none}
+
+/* ---------- 우측 하단 자동 숨김 HUD (.hud) ---------- */
+.hud{
+  position:fixed;
+  right:24px;
+  bottom:22px;
+  z-index:60;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 10px 8px 16px;
+  border-radius:8px;
+  background:rgba(20,26,36,.88);
+  color:#fff;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 12px 28px rgba(0,0,0,.28);
+  transition:opacity .3s var(--ease);
+}
+body.idle .hud{opacity:0;pointer-events:none}
+.hud-count{
+  font-size:14px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  padding-right:10px;
+  border-right:1px solid rgba(255,255,255,.16);
+  color:var(--socar-gray3);
+}
+.hud-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  height:36px;
+  min-width:36px;
+  padding:0 10px;
+  border-radius:4px;
+  font-size:13px;
+  font-weight:600;
+  color:#fff;
+  transition:background-color .18s;
+}
+.hud-btn:hover{background:rgba(255,255,255,.12)}
+.hud-btn[aria-disabled="true"]{opacity:.32;pointer-events:none}
+.hud-btn.is-blue{background:var(--socar-blue)}
+.hud-btn.is-blue:hover{background:#1b85ff}
+.hud-btn .ic{width:17px;height:17px}
+
+@media(prefers-reduced-motion:reduce){
+  .slide,.slide [data-a],.slide [data-stagger],.art-stage,.art-tilt,.art-float,.anchor-bar,.anchor-label,.hud,.check-btn,.check-box,.cta-btn,.progress-fill{transition:none!important;animation:none!important;transform:none!important}
+}
+
+@page{size:1920px 1080px;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff}
+  .anchor,.hud,.progress-track{display:none!important}
+  .viewport{position:static;overflow:visible}
+  .deck{position:static;transform:none!important;width:1920px;height:auto}
+  .slide{
+    position:relative;
+    height:1080px;
+    opacity:1!important;
+    visibility:visible!important;
+    transform:none!important;
+    page-break-after:always;
+    break-after:page;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .slide [data-a],.slide [data-stagger],.art-stage,.art-float{opacity:1!important;transform:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+<p class="sr-only" id="sr-live" aria-live="polite"></p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+
+<nav class="anchor on-dark" id="anchor" aria-label="슬라이드 이동">
+  <button class="anchor-btn" type="button" data-goto="0" aria-current="step"><span class="anchor-bar"></span><span class="anchor-label">01 표지</span></button>
+  <button class="anchor-btn" type="button" data-goto="1"><span class="anchor-bar"></span><span class="anchor-label">02 왜 필요한가</span></button>
+  <button class="anchor-btn" type="button" data-goto="2"><span class="anchor-bar"></span><span class="anchor-label">03 어떤 플랫폼</span></button>
+  <button class="anchor-btn" type="button" data-goto="3"><span class="anchor-bar"></span><span class="anchor-label">04 이용 순서</span></button>
+  <button class="anchor-btn" type="button" data-goto="4"><span class="anchor-bar"></span><span class="anchor-label">05 전체 기능</span></button>
+  <button class="anchor-btn" type="button" data-goto="5"><span class="anchor-bar"></span><span class="anchor-label">06 화면 구성</span></button>
+  <button class="anchor-btn" type="button" data-goto="6"><span class="anchor-bar"></span><span class="anchor-label">07 학생 화면</span></button>
+  <button class="anchor-btn" type="button" data-goto="7"><span class="anchor-bar"></span><span class="anchor-label">08 회사 화면</span></button>
+  <button class="anchor-btn" type="button" data-goto="8"><span class="anchor-bar"></span><span class="anchor-label">09 학교·관리자</span></button>
+  <button class="anchor-btn" type="button" data-goto="9"><span class="anchor-bar"></span><span class="anchor-label">10 만드는 방법</span></button>
+  <button class="anchor-btn" type="button" data-goto="10"><span class="anchor-bar"></span><span class="anchor-label">11 하기 좋은 이유</span></button>
+  <button class="anchor-btn" type="button" data-goto="11"><span class="anchor-bar"></span><span class="anchor-label">12 돈은 누가 내나</span></button>
+  <button class="anchor-btn" type="button" data-goto="12"><span class="anchor-bar"></span><span class="anchor-label">13 필요한 것</span></button>
+  <button class="anchor-btn" type="button" data-goto="13"><span class="anchor-bar"></span><span class="anchor-label">14 순서와 결정</span></button>
+</nav>
+
+<main class="viewport" id="viewport">
+  <div class="deck" id="deck">
+
+    <!-- Slide 01: 표지 -->
+    <section class="slide slide-dark is-active is-in" data-slide="0" data-theme="dark" aria-labelledby="s1-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">구축 기획안 · 01 / 14</span>
+      </header>
+
+      <div class="cover-wrap">
+        <div class="cover-main">
+          <p class="cover-kicker" data-a="1">부산·경남 대학생 현장실습(인턴) 연결·관리 플랫폼</p>
+          <h1 class="cover-h1" id="s1-title" data-a="2">
+            <span>캠퍼스브릿지(가칭)</span>
+            <span>서비스·사업 구축 기획안</span>
+          </h1>
+          <p class="cover-lead" data-a="3">
+            부산·경남 대학생이 학기·방학 중에 지역 회사에서 일해보고 학점 받는 ‘현장실습’을 연결하고, 출결·서류·정직원 채용까지 한곳에서 관리하는 웹사이트 구축 계획입니다.
+          </p>
+          <dl class="cover-meta-row" data-a="4">
+            <div><dt>보고 대상</dt><dd>대표이사</dd></div>
+            <div><dt>운영 주체</dt><dd>(주)삼원기업 · 마코랑</dd></div>
+            <div><dt>보고 범위</dt><dd>기능 · 화면 · 필요한 것 · 만드는 순서</dd></div>
+          </dl>
+        </div>
+
+        <div class="cover-side">
+          <div class="cover-visual art-stage">
+            <div class="art-tilt" data-tilt="16">
+              <img class="art-float is-slow" src="assets/3d-cover.png" alt="회사의 할 일 목록판, 학교의 승인 서류함, 학생의 QR 출근 체크 휴대폰" width="580" height="432">
+            </div>
+          </div>
+          <aside class="cover-block" data-stagger="2">
+            <p class="cover-block-title">한눈에 보는 서비스 정체</p>
+            <dl class="cover-specs">
+              <div class="cover-spec">
+                <dt>쉽게 말하면</dt>
+                <dd>지역 대학생 인턴판 잡코리아 + 출결·서류 관리 웹</dd>
+              </div>
+              <div class="cover-spec">
+                <dt>프로그램 구성</dt>
+                <dd>학생용 · 회사용 · 학교용 · 관리자용</dd>
+              </div>
+              <div class="cover-spec">
+                <dt>추진 방식</dt>
+                <dd>작게 시범 운영한 뒤 확장</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 02: 왜 필요한가 -->
+    <section class="slide s-corp" data-slide="1" data-theme="light" aria-labelledby="pw-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">02 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">왜 필요한가</p>
+          <h2 class="section-heading" id="pw-title">회사 찾기와 서류 정리를 사람이 일일이 하고 있습니다.</h2>
+        </div>
+        <div class="why-def" data-a="2"><b>현장실습</b><p>학생이 회사에서 1개월 이상 전공과 관련된 일을 배우고 <strong>학점을 받는 수업</strong>입니다. 학점이 없는 아르바이트와 다릅니다.</p></div>
+        <table class="why-table" data-a="3">
+          <thead><tr><th scope="col"><span class="sr-only">구분</span></th><th scope="col">지금</th><th scope="col">캠퍼스브릿지</th></tr></thead>
+          <tbody><tr><th scope="row">회사</th><td>맡길 일과 계획서를 처음부터 작성</td><td class="is-new">할 일 목록에서 골라 공고 올리기</td></tr><tr><th scope="row">학교</th><td>아는 회사에 직접 연락하고 서류를 따로 모음</td><td class="is-new">승인된 회사를 찾고 서류를 한곳에서 확인</td></tr><tr><th scope="row">학생</th><td>가서 무슨 일을 하는지 모르고 지원</td><td class="is-new">매주 할 일을 보고 지원</td></tr></tbody>
+        </table>
+        <div class="why-ans" data-a="4"><b>학교에 이미 관리 시스템이 있다면</b><p>그 시스템은 그대로 쓰고, 회사 찾기와 학점 처리용 자료 정리만 더합니다.</p></div>
+        <p class="foot-note" data-a="4">지금의 불편은 예상한 내용이며, 시범 운영 전에 학교와 회사에 직접 물어 확인합니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 03: 어떤 플랫폼인가 -->
+    <section class="slide" data-slide="2" data-theme="light" aria-labelledby="p2-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">03 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">어떤 플랫폼인가</p>
+          <h2 class="section-heading" id="p2-title">회사, 학교, 학생을 현장실습으로 연결하는 사이트입니다.</h2>
+          
+        </div>
+        <div class="map-grid">
+          <article class="map-node n-corp" data-stagger="1"><div class="map-art art-stage" aria-hidden="true"><img class="art-float" src="assets/3d-tasks.png" alt=""></div><h3>회사</h3><p>맡길 일을 올리고<br>실습생을 뽑음</p></article>
+          <div class="map-line" aria-hidden="true"><span>공고 · 선발</span></div>
+          <div class="map-hub" data-stagger="2"><b>캠퍼스브릿지</b><span>실습 연결 · 관리 사이트</span></div>
+          <div class="map-line" aria-hidden="true"><span>승인 · 현황</span></div>
+          <article class="map-node n-univ" data-stagger="3"><div class="map-art art-stage" aria-hidden="true"><img class="art-float" src="assets/3d-approve.png" alt=""></div><h3>학교</h3><p>계약을 승인하고<br>학점을 처리함</p></article>
+          <div class="map-down" aria-hidden="true"><span>지원 · 일지</span></div>
+          <article class="map-node n-stud" data-stagger="4"><div class="map-art art-stage" aria-hidden="true"><img class="art-float" src="assets/3d-qr.png" alt=""></div><h3>학생</h3><p>회사를 골라 지원하고 실습 후 학점을 받음</p></article>
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- Slide 04: 이용 순서 -->
+    <section class="slide slide-dark" data-slide="3" data-theme="dark" aria-labelledby="p3-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">04 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">이용 순서</p>
+          <h2 class="section-heading" id="p3-title">회사 등록부터 학점 처리까지 다섯 단계입니다.</h2>
+          
+        </div>
+        <ol class="step-row" role="list">
+          <li class="step-cell" data-stagger="1"><b>1</b><span class="step-who">회사</span><h3>회사 등록</h3><p>회사 정보를 내면 관리자가 확인 후 승인</p></li>
+          <li class="step-cell" data-stagger="2"><b>2</b><span class="step-who">학생</span><h3>실습 지원</h3><p>할 일을 보고 마음에 드는 회사에 지원</p></li>
+          <li class="step-cell" data-stagger="3"><b>3</b><span class="step-who">회사 · 학교 · 학생</span><h3>선발과 계약</h3><p>회사가 뽑고 학교가 승인하면 셋이 계약</p></li>
+          <li class="step-cell is-blue" data-stagger="4"><b>4</b><span class="step-who">학생</span><h3>현장 실습</h3><p>매일 출근을 체크하고 매주 일지 작성</p></li>
+          <li class="step-cell" data-stagger="5"><b>5</b><span class="step-who">학교</span><h3>학점 처리</h3><p>출근, 일지, 회사 평가를 보고 학점 처리</p></li>
+        </ol>
+        <p class="foot-note" data-a="4">표준 현장실습은 1개월 이상 운영합니다. 실습 기간에 학생에게 주는 실습지원비는 회사가 지급합니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 05: 전체 기능 -->
+    <section class="slide" data-slide="4" data-theme="light" aria-labelledby="p4-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">05 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">전체 기능</p>
+          <h2 class="section-heading" id="p4-title">사용자별로 필요한 기능은 모두 27가지입니다.</h2>
+          
+        </div>
+        <div class="feat-grid">
+          <article class="feat-col" data-stagger="1"><h3>학생</h3><ul role="list"><li><span>회원가입</span><em class="ph p1">1차</em></li><li><span>실습 찾기</span><em class="ph p1">1차</em></li><li><span>지원하기 · 결과 확인</span><em class="ph p1">1차</em></li><li><span>문제 신고 · 중도 포기</span><em class="ph p1">1차</em></li><li><span>계약 서명</span><em class="ph p2">2차</em></li><li><span>출근 체크</span><em class="ph p2">2차</em></li><li><span>실습 일지 쓰기</span><em class="ph p2">2차</em></li><li><span>수료 인증서 받기</span><em class="ph p3">3차</em></li></ul></article>
+          <article class="feat-col" data-stagger="2"><h3>회사</h3><ul role="list"><li><span>회사 등록</span><em class="ph p1">1차</em></li><li><span>할 일 골라 공고 올리기</span><em class="ph p1">1차</em></li><li><span>지원자 보기 · 선발</span><em class="ph p1">1차</em></li><li><span>전자계약</span><em class="ph p2">2차</em></li><li><span>출근 · 일지 확인</span><em class="ph p2">2차</em></li><li><span>실습생 평가</span><em class="ph p2">2차</em></li><li><span>채용 제안 보내기</span><em class="ph p3">3차</em></li></ul></article>
+          <article class="feat-col" data-stagger="3"><h3>학교</h3><ul role="list"><li><span>우리 학교 학생 확인</span><em class="ph p1">1차</em></li><li><span>참여 회사 보기</span><em class="ph p1">1차</em></li><li><span>학생 지원 현황</span><em class="ph p1">1차</em></li><li><span>계약 승인</span><em class="ph p2">2차</em></li><li><span>출근 · 일지 · 평가 보기</span><em class="ph p2">2차</em></li><li><span>학점 처리용 엑셀 받기</span><em class="ph p2">2차</em></li></ul></article>
+          <article class="feat-col" data-stagger="4"><h3>관리자 (우리)</h3><ul role="list"><li><span>회사 승인</span><em class="ph p1">1차</em></li><li><span>회원 · 공고 관리</span><em class="ph p1">1차</em></li><li><span>직무별 할 일 목록 관리</span><em class="ph p1">1차</em></li><li><span>문의 · 문제 신고 처리</span><em class="ph p1">1차</em></li><li><span>공지 관리</span><em class="ph p1">1차</em></li><li><span>정부 지원금 알림</span><em class="ph p3">3차</em></li></ul></article>
+        </div>
+        <p class="foot-note" data-a="4">1차: 먼저 만드는 기능. 2차: 시범 운영 후 추가. 3차: 이용자가 늘어난 뒤 추가.</p>
+      </div>
+    </section>
+
+    <!-- Slide 06: 전체 화면 구성 -->
+    <section class="slide slide-dark" data-slide="5" data-theme="dark" aria-labelledby="p5-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">06 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">전체 화면 구성</p>
+          <h2 class="section-heading" id="p5-title">로그인하면 사용자에 맞는 메뉴가 열립니다.</h2>
+          
+        </div>
+        <div class="tree">
+          <div class="tree-root" data-stagger="1">첫 화면 · 로그인</div>
+          <div class="tree-cols">
+            <article class="tree-col" data-stagger="2"><h3>학생</h3><ul role="list"><li>실습 찾기</li><li>내 지원 현황</li><li>계약 서명</li><li>출근 체크</li><li>실습 일지</li><li>문제 신고</li></ul></article>
+            <article class="tree-col" data-stagger="3"><h3>회사</h3><ul role="list"><li>회사 정보</li><li>공고 올리기</li><li>지원자 목록</li><li>계약</li><li>실습생 관리</li><li>실습생 평가</li></ul></article>
+            <article class="tree-col" data-stagger="4"><h3>학교</h3><ul role="list"><li>학생 확인</li><li>참여 회사</li><li>학생 현황</li><li>계약 승인</li><li>출근 · 일지 · 평가</li><li>학점 엑셀</li></ul></article>
+            <article class="tree-col" data-stagger="5"><h3>관리자</h3><ul role="list"><li>회사 승인</li><li>회원 관리</li><li>공고 관리</li><li>할 일 목록 관리</li><li>문의 · 문제 신고</li><li>공지</li></ul></article>
+          </div>
+        </div>
+        
+        <p class="foot-note" data-a="4">수료 인증서, 채용 제안, 지원금 알림 메뉴는 3차에 추가합니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 07: 학생 화면 -->
+    <section class="slide slide-dark s-view" data-slide="6" data-theme="dark" aria-labelledby="p6-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">07 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">학생 화면</p>
+          <h2 class="section-heading" id="p6-title">학생은 휴대폰으로 지원하고 출근과 일지를 남깁니다.</h2>
+          
+        </div>
+        <div class="view-grid is-four">
+          <article class="view-col" data-stagger="1"><h3>실습 찾기<em class="ph p1">1차</em></h3><div class="view-screen is-phone"><p class="view-title">실습 찾기</p><p class="view-field">부산 · 마케팅</p><ul class="view-list is-job" role="list"><li><span><b>SNS 홍보 실습생</b><small>○○식품 · 사상구 · 1개월</small></span></li><li><span><b>상세페이지 디자인</b><small>△△디자인 · 해운대구 · 2개월</small></span></li><li><span><b>홈페이지 운영 보조</b><small>□□소프트 · 금정구 · 1개월</small></span></li></ul></div></article>
+          <article class="view-col" data-stagger="2"><h3>지원하기<em class="ph p1">1차</em></h3><div class="view-screen is-phone"><p class="view-title">SNS 홍보 실습생</p><p class="view-sub">○○식품 · 사상구 · 1개월</p><p class="view-label">가서 하는 일</p><ul class="view-list" role="list"><li><b>1주</b><span>다른 회사 SNS 조사</span></li><li><b>2주</b><span>인스타 게시물 제작</span></li><li><b>3주</b><span>게시물 반응 정리</span></li><li><b>4주</b><span>결과 정리와 발표</span></li></ul><p class="view-act">지원하기</p></div></article>
+          <article class="view-col" data-stagger="3"><h3>출근 체크<em class="ph p2">2차</em></h3><div class="view-screen is-phone"><p class="view-title">○○식품</p><p class="view-sub">실습 12일째</p><p class="view-time">08:55</p><ul class="view-list" role="list"><li><span>어제 출근</span><em>08:52</em></li><li><span>어제 퇴근</span><em>18:03</em></li></ul><p class="view-report">문제가 있으면 신고하기</p><p class="view-act">출근하기</p></div></article>
+          <article class="view-col" data-stagger="4"><h3>일지 쓰기<em class="ph p2">2차</em></h3><div class="view-screen is-phone"><p class="view-title">2주차 실습 일지</p><p class="view-label">이번 주에 한 일</p><p class="view-area">인스타 게시물 3개를 만들고 담당자에게 확인받음</p><p class="view-label">배운 점</p><p class="view-area">사진보다 첫 문장이 중요함</p><p class="view-act">제출하기</p></div></article>
+        </div>
+        <p class="foot-note" data-a="4">1차는 먼저 만드는 화면, 2차는 시범 운영 후 더하는 화면입니다. 화면 속 회사, 이름, 숫자는 모두 예시입니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 08: 회사 화면 -->
+    <section class="slide s-corp" data-slide="7" data-theme="light" aria-labelledby="p7-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">08 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">회사 화면</p>
+          <h2 class="section-heading" id="p7-title">회사는 할 일을 골라 공고를 올리고 실습생을 관리합니다.</h2>
+          
+        </div>
+        <div class="corp-grid">
+          <article class="view-col c-main" data-stagger="1"><h3>공고 올리기<em class="ph p1">1차</em></h3><div class="view-screen"><p class="view-title">실습생에게 맡길 일을 고르세요</p><div class="view-tabs"><span class="on">마케팅</span><span>디자인</span><span>IT·웹</span><span>경영지원</span></div><ul class="view-list" role="list"><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>다른 회사 SNS 조사</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>인스타 게시물 제작</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>게시물 반응 정리</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>결과 정리와 발표</span></li><li><i class='view-off' aria-hidden='true'></i><span>블로그 글 작성</span></li></ul><p class="view-label">기간과 인원</p><p>1개월 · 2명</p><p class="view-act">공고 올리기</p></div></article>
+          <article class="view-col" data-stagger="2"><h3>지원자 보기<em class="ph p1">1차</em></h3><div class="view-screen"><table class="view-table"><thead><tr><th scope="col">이름</th><th scope="col">학과</th><th scope="col">이력서</th><th scope="col">결과</th></tr></thead><tbody><tr><td>김○○</td><td>경영학과</td><td>보기</td><td>합격</td></tr><tr><td>이○○</td><td>광고홍보학과</td><td>보기</td><td>검토 중</td></tr><tr><td>한○○</td><td>경영학과</td><td>보기</td><td>검토 중</td></tr></tbody></table></div></article>
+          <article class="view-col" data-stagger="3"><h3>실습생 관리<em class="ph p2">2차</em></h3><div class="view-screen"><table class="view-table"><thead><tr><th scope="col">이름</th><th scope="col">오늘 출근</th><th scope="col">출근 일수</th><th scope="col">이번 주 일지</th><th scope="col">평가</th></tr></thead><tbody><tr><td>김○○</td><td>08:55</td><td>12일</td><td>제출</td><td>평가하기</td></tr><tr><td>윤○○</td><td>08:58</td><td>12일</td><td class='no'>미제출</td><td>평가하기</td></tr></tbody></table></div></article>
+        </div>
+        <p class="foot-note" data-a="4">1차는 먼저 만드는 화면, 2차는 시범 운영 후 더하는 화면입니다. 화면 속 회사, 이름, 숫자는 모두 예시입니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 09: 학교 화면 · 관리자 화면 -->
+    <section class="slide slide-dark" data-slide="8" data-theme="dark" aria-labelledby="p8-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">09 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">학교 화면 · 관리자 화면</p>
+          <h2 class="section-heading" id="p8-title">학교는 학생을 확인하고, 우리는 참여 회사를 승인합니다.</h2>
+          
+        </div>
+        <div class="admin-grid">
+          <article class="view-col" data-stagger="1"><h3>학교: 학생 현황<em class="ph p2">2차</em></h3><div class="view-screen is-app"><ul class="app-side" role="list"><li>학생 확인</li><li>참여 회사</li><li class='on'>학생 현황</li><li>계약 승인</li><li>출근 · 일지 · 평가</li><li>학점 엑셀</li></ul><div class="app-main"><div class="view-sum"><div><b>12명</b>실습 중</div><div><b>2명</b>일지 미제출</div></div><table class="view-table"><thead><tr><th scope="col">학생</th><th scope="col">회사</th><th scope="col">출근</th><th scope="col">일지</th></tr></thead><tbody><tr><td>김○○</td><td>○○식품</td><td>12일</td><td>제출</td></tr><tr><td>박○○</td><td>△△디자인</td><td>11일</td><td class='no'>미제출</td></tr><tr><td>최○○</td><td>□□소프트</td><td>12일</td><td>제출</td></tr><tr><td>정○○</td><td>◇◇물산</td><td>10일</td><td class='no'>미제출</td></tr></tbody></table><p class="view-act">학점 처리용 엑셀 받기</p></div></div></article>
+          <article class="view-col" data-stagger="2"><h3>관리자: 회사 승인<em class="ph p1">1차</em></h3><div class="view-screen is-app"><ul class="app-side" role="list"><li class='on'>회사 승인</li><li>회원 관리</li><li>공고 관리</li><li>할 일 목록 관리</li><li>문의 · 문제 신고</li><li>공지</li></ul><div class="app-main"><p class="view-title">○○식품</p><p class="view-sub">부산 사상구 · 식품 제조</p><p class="view-label">확인할 것</p><ul class="view-list" role="list"><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>사업자등록증</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>4대 보험 가입</span></li><li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>실습 담당자 지정</span></li><li><i class='view-off' aria-hidden='true'></i><span>실습 장소 확인</span></li></ul><div class="view-two"><p class="view-act is-line">보완 요청</p><p class="view-act">승인하기</p></div></div></div></article>
+        </div>
+        <p class="foot-note" data-a="4">1차는 먼저 만드는 화면, 2차는 시범 운영 후 더하는 화면입니다. 화면 속 회사, 이름, 숫자는 모두 예시입니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 10: 기능을 만드는 방법 -->
+    <section class="slide" data-slide="9" data-theme="light" aria-labelledby="p13-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">10 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">만드는 방법</p>
+          <h2 class="section-heading" id="p13-title">핵심 기능은 직접 만들고, 서명과 문자는 연결해 씁니다.</h2>
+        </div>
+        <div class="how-grid">
+          <article class="how-col" data-stagger="1">
+            <h3>직접 만드는 기능</h3>
+            <ul role="list">
+              <li><div class="how-name"><span>회원가입 · 학생 확인</span><em class="ph p1">1차</em></div><p>학교 이메일로 인증번호를 보내고, 학교가 한 번 더 확인합니다.</p></li>
+              <li><div class="how-name"><span>공고 · 지원 · 선발</span><em class="ph p1">1차</em></div><p>회사가 직무별 할 일 목록에서 골라 공고를 만들고, 지원자를 선발합니다.</p></li>
+              <li><div class="how-name"><span>출근 체크</span><em class="ph p2">2차</em></div><p>회사 화면에 뜬 QR코드를 휴대폰으로 찍습니다. 코드는 계속 바뀝니다.</p></li>
+              <li><div class="how-name"><span>일지 · 평가 · 학점 엑셀</span><em class="ph p2">2차</em></div><p>웹에서 쓴 내용을 저장하고, 학교 양식에 맞춘 엑셀로 내려받습니다.</p></li>
+            </ul>
+          </article>
+          <article class="how-col is-link" data-stagger="2">
+            <h3>외부 서비스를 연결하는 기능</h3>
+            <ul role="list">
+              <li><div class="how-name"><span>회사 승인</span><em class="ph p1">1차</em></div><p>국세청 무료 조회로 사업자번호를 확인하고, 서류는 관리자가 봅니다.</p></li>
+              <li><div class="how-name"><span>결과 알림</span><em class="ph p1">1차</em></div><p>문자 발송 서비스를 연결해 선발 결과와 마감일을 알립니다.</p></li>
+              <li><div class="how-name"><span>전자계약</span><em class="ph p2">2차</em></div><p>전자서명 서비스로 회사와 학생이 서명하고, 학교가 승인합니다.</p></li>
+              <li><div class="how-name"><span>정부 지원금 알림</span><em class="ph p3">3차</em></div><p>정부가 공개한 지원사업 자료를 매일 가져와 회사에 알립니다.</p></li>
+            </ul>
+          </article>
+        </div>
+        <p class="foot-note" data-a="4">앱을 따로 만들지 않고, 휴대폰과 PC에서 모두 쓰는 웹사이트로 만듭니다. 만드는 방법은 초안이며 개발팀 검토 후 확정합니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 11: 우리가 하기 좋은 이유 -->
+    <section class="slide slide-dark" data-slide="10" data-theme="dark" aria-labelledby="s5-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">11 / 14</span>
+      </header>
+
+      <div class="asset-split">
+        <div class="asset-left">
+          <p class="section-badge" data-a="1">우리가 하기 좋은 이유</p>
+          <h2 class="asset-h2" id="s5-title" data-a="2">아는 회사가 많고,<br>직접 만들고<br>알릴 수 있습니다.</h2>
+        </div>
+        <div class="asset-matrix is-simple">
+          <article class="asset-tile is-blue" data-stagger="1">
+            <canvas class="tr-dither" aria-hidden="true"></canvas>
+            <div class="asset-tile-head"><div class="asset-fig"><b class="asset-num" data-count="45">45</b><span class="asset-unit">년</span></div></div>
+            <div class="asset-body"><h3>삼원기업</h3><p>부산 지정게시대를 운영하며 지역 회사와 거래</p></div>
+          </article>
+          <article class="asset-tile" data-stagger="2">
+            <canvas class="tr-dither" aria-hidden="true"></canvas>
+            <div class="asset-tile-head"><div class="asset-fig"><b class="asset-num" data-count="15">15</b><span class="asset-unit">년</span></div></div>
+            <div class="asset-body"><h3>마코랑</h3><p>사이트를 직접 개발할 수 있는 팀 보유</p></div>
+          </article>
+          <article class="asset-tile" data-stagger="3">
+            
+            <div class="asset-tile-head"><b class="asset-word">대학생 활동</b></div>
+            <div class="asset-body"><h3>바보클럽</h3><p>부산 대학생 봉사단과 서포터즈 운영</p></div>
+          </article>
+          <article class="asset-tile" data-stagger="4">
+            
+            <div class="asset-tile-head"><b class="asset-word">자체 홍보</b></div>
+            <div class="asset-body"><h3>게시대 · 온라인 채널</h3><p>광고비를 아끼며 실습생과 회사 모집</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 12: 돈은 누가 내나 -->
+    <section class="slide" data-slide="11" data-theme="light" aria-labelledby="s6-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">12 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-row">
+          <div class="head-copy" data-a="1">
+            <p class="section-badge">돈은 누가 내나</p>
+            <h2 class="section-heading" id="s6-title">처음에는 학교가 이용료를 내는 방식을 제안합니다.</h2>
+          </div>
+          <div class="art-stage" data-a="2"><div class="art-tilt" data-tilt="14"><img class="head-art art-float" src="assets/3d-fee.png" alt="" width="270" height="254"></div></div>
+        </div>
+        <div class="pay-grid">
+          <article class="pay-card is-blue" data-stagger="1"><h3>학교</h3><b>이용료 냄</b><p>학기나 1년 단위로 계약</p></article>
+          <article class="pay-card" data-stagger="2"><h3>회사</h3><b>무료</b><p>학생 실습지원비는 회사가 지급</p></article>
+          <article class="pay-card" data-stagger="3"><h3>학생</h3><b>무료</b><p>실습지원비와 학점을 받음</p></article>
+        </div>
+        <div class="pay-next" data-a="3">
+          <b>나중에 더할 수입</b>
+          <span>실습생을 직원으로 뽑은 회사의 채용 수수료</span>
+          <span>참여 회사의 광고 · 마케팅 의뢰</span>
+        </div>
+        <p class="foot-note" data-a="4">실습지원비: 실습 기간에 회사가 학생에게 주는 돈. 채용 수수료는 직업소개사업 등록이 필요한지 먼저 확인합니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 13: 필요한 것 -->
+    <section class="slide" data-slide="12" data-theme="light" aria-labelledby="p9-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">13 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">필요한 것</p>
+          <h2 class="section-heading" id="p9-title">만들기 전에 준비할 것은 여섯 가지입니다.</h2>
+          
+        </div>
+        <table class="need-table" data-a="2"><thead><tr><th scope="col">구분</th><th scope="col">필요한 내용</th><th scope="col">지금 상태</th></tr></thead><tbody><tr><th scope="row">참여 회사</th><td>실습생을 받을 부산·경남 회사</td><td><span class="need-tag">거래 회사 목록 확인 필요</span></td></tr><tr><th scope="row">참여 학교</th><td>시범 운영을 함께할 학과 1~2곳</td><td><span class="need-tag">후보: 부산대, 동서대</span></td></tr><tr><th scope="row">개발 인력</th><td>기획, 디자인, 개발, 운영 담당</td><td><span class="need-tag is-ok">마코랑 개발팀 활용</span></td></tr><tr><th scope="row">외부 서비스</th><td>전자서명, 문자 발송, 서버</td><td><span class="need-tag">업체와 요금 확인 필요</span></td></tr><tr><th scope="row">문서와 규정</th><td>이용약관, 개인정보 처리방침, 실습 협약서</td><td><span class="need-tag">작성 필요</span></td></tr><tr><th scope="row">기간과 비용</th><td>화면별 개발 기간, 개발비, 운영비</td><td><span class="need-tag">산정 필요</span></td></tr></tbody></table>
+        <p class="foot-note" data-a="4">학교는 협의 전 후보입니다. 부산대는 2026년 여름 실습 회사를 공개 모집했고, 동서대는 표준 현장실습을 운영하며 광고홍보학과가 있습니다. 학과 수는 예시입니다.</p>
+      </div>
+    </section>
+
+    <!-- Slide 14: 만드는 순서와 결정할 것 -->
+    <section class="slide slide-dark" data-slide="13" data-theme="dark" aria-labelledby="p10-title">
+      <header class="topbar">
+        <div class="brand">
+          <svg viewBox="0 0 36 24" aria-hidden="true"><path d="M2 23V17A16 14 0 0 1 34 17v6M2 15h32M12 15v8M24 15v8"/></svg>
+          <span>캠퍼스브릿지</span>
+        </div>
+        <span class="top-meta">14 / 14</span>
+      </header>
+
+      <div class="stage-inner">
+        <div class="head-copy" data-a="1">
+          <p class="section-badge">만드는 순서와 결정할 것 <span class="check-status" id="check-status">확인 0 / 4</span></p>
+          <h2 class="section-heading" id="p10-title">1차 기능을 먼저 만들어 시범 운영합니다.</h2>
+          
+        </div>
+        <div class="plan-grid">
+          <div class="plan-left"><ol class="plan-list" role="list"><li class="plan-row is-blue" data-stagger="1"><b>1차</b><div><h3>먼저 만들기</h3><p>회사 승인, 공고, 지원, 선발, 문제 신고</p></div><em>시범 운영 시작</em></li><li class="plan-row" data-stagger="2"><b>2차</b><div><h3>실습 관리 더하기</h3><p>계약, 출근, 일지, 평가, 엑셀</p></div><em>학교와 정식 계약</em></li><li class="plan-row" data-stagger="3"><b>3차</b><div><h3>취업 연결 더하기</h3><p>인증서, 채용 제안, 지원금 알림</p></div><em>이용자 확대</em></li></ol><div class="plan-gate" data-stagger="4"><b>2차로 넘어가는 기준 (예시)</b><p>학생 10명 이상이 실습을 마치고, 참여 학교가 계속 쓰겠다고 할 때</p></div></div>
+          <div class="plan-ask"><h3>대표님이 정해 주실 것</h3><div class="check-list" role="group" aria-label="대표님 결정 항목 (클릭하여 체크 가능)"><button class="check-btn" type="button" aria-pressed="false" data-stagger="1"><span class="check-box" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span><span class="check-copy"><b>이용료를 학교에서 받을지</b><span>회사와 학생은 무료</span></span></button><button class="check-btn" type="button" aria-pressed="false" data-stagger="2"><span class="check-box" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span><span class="check-copy"><b>1차 기능을 이대로 할지</b><span>회사 승인, 공고, 지원, 선발, 문제 신고</span></span></button><button class="check-btn" type="button" aria-pressed="false" data-stagger="3"><span class="check-box" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span><span class="check-copy"><b>어느 학교에 먼저 제안할지</b><span>후보는 부산대, 동서대. 학과 1~2곳으로 시작</span></span></button><button class="check-btn" type="button" aria-pressed="false" data-stagger="4"><span class="check-box" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span><span class="check-copy"><b>서비스 이름을 무엇으로 할지</b><span>지금은 가칭</span></span></button></div></div>
+        </div>
+        <p class="foot-note" data-a="4">1차 기간의 계약, 출근, 일지는 문서 양식으로 처리합니다. 개발 기간은 1차 기능이 확정되면 산정합니다.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<aside class="hud" aria-label="슬라이드 컨트롤">
+  <span class="hud-count" id="hud-count">01 / 14</span>
+  <button class="hud-btn" type="button" id="btn-prev" aria-label="이전 슬라이드" aria-disabled="true">
+    <svg class="ic" aria-hidden="true"><use href="#i-left"/></svg>
+  </button>
+  <button class="hud-btn" type="button" id="btn-next" aria-label="다음 슬라이드" aria-disabled="false">
+    <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg>
+  </button>
+  <button class="hud-btn" type="button" id="btn-full" aria-label="전체화면">
+    <svg class="ic" aria-hidden="true"><use href="#i-max"/></svg>
+  </button>
+  <button class="hud-btn" type="button" id="btn-print" aria-label="PDF 인쇄">
+    <svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>
+  </button>
+  <a class="hud-btn is-blue" href="./index.html" target="_blank" rel="noopener">
+    <span>랜딩 시안</span><svg class="ic" aria-hidden="true"><use href="#i-ext"/></svg>
+  </a>
+</aside>
+
+<script>
+(() => {
+  const deck = document.getElementById('deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  const anchors = [...document.querySelectorAll('.anchor-btn')];
+  const anchorWrap = document.getElementById('anchor');
+  const countEl = document.getElementById('hud-count');
+  const prevBtn = document.getElementById('btn-prev');
+  const nextBtn = document.getElementById('btn-next');
+  const fullBtn = document.getElementById('btn-full');
+  const printBtn = document.getElementById('btn-print');
+  const printEndBtn = document.getElementById('btn-print-end');
+  const liveEl = document.getElementById('sr-live');
+  const progressFill = document.getElementById('progress-fill');
+  const checkStatusEl = document.getElementById('check-status');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const total = slides.length;
+  let index = 0;
+
+  /* 숫자 카운트업 (Slide 03 45년·15년) */
+  const runCountUp = sl => {
+    const nums = sl.querySelectorAll('[data-count]');
+    if (!nums.length) return;
+    if (reducedMotion) {
+      nums.forEach(el => { el.textContent = el.dataset.count; });
+      return;
+    }
+    nums.forEach(el => {
+      const target = Number(el.dataset.count);
+      const dur = 760;
+      const start = performance.now();
+      const tick = now => {
+        const p = Math.min(1, (now - start) / dur);
+        const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
+        el.textContent = String(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      el.textContent = '0';
+      requestAnimationFrame(tick);
+    });
+  };
+
+  /* 8x8 베이어 행렬 망점 (Slide 03 45년·15년 칸 계승) */
+  const BAYER = [
+    [0,32,8,40,2,34,10,42],[48,16,56,24,50,18,58,26],
+    [12,44,4,36,14,46,6,38],[60,28,52,20,62,30,54,22],
+    [3,35,11,43,1,33,9,41],[51,19,59,27,49,17,57,25],
+    [15,47,7,39,13,45,5,37],[63,31,55,23,61,29,53,21]
+  ];
+  const drawDithers = () => {
+    const dot = 3;
+    const dpr = Math.max(1, devicePixelRatio || 1);
+    document.querySelectorAll('.tr-dither').forEach(cv => {
+      const w = Math.max(1, Math.floor(cv.clientWidth * dpr));
+      const h = Math.max(1, Math.floor(cv.clientHeight * dpr));
+      if (!w || !h) return;
+      cv.width = w;
+      cv.height = h;
+      const ctx = cv.getContext('2d');
+      const b = Math.max(1, Math.round(dot * dpr));
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = cv.closest('.is-blue') ? '#ffffff' : '#0078ff';
+      const rows = Math.ceil(h / b), cols = Math.ceil(w / b);
+      for (let y = 0; y < rows; y++) {
+        const t = (y * b) / h;
+        for (let x = 0; x < cols; x++) {
+          if (t > ((BAYER[y % 8][x % 8] + .5) / 64)) ctx.fillRect(x * b, y * b, b, b);
+        }
+      }
+    });
+  };
+
+  const fit = () => {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    deck.style.transform = `translate(-50%, -50%) scale(${s})`;
+  };
+  window.addEventListener('resize', () => { fit(); drawDithers(); });
+  fit();
+
+  const goTo = (next, { announce = true } = {}) => {
+    const target = Math.max(0, Math.min(total - 1, next));
+    index = target;
+    slides.forEach((sl, i) => {
+      const on = i === index;
+      sl.classList.toggle('is-active', on);
+      sl.classList.remove('is-in');
+      if (on) requestAnimationFrame(() => sl.classList.add('is-in'));
+    });
+    anchors.forEach((b, i) => {
+      if (i === index) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    });
+    anchorWrap.classList.toggle('on-dark', slides[index].dataset.theme === 'dark');
+
+    const num = String(index + 1).padStart(2, '0');
+    const tot = String(total).padStart(2, '0');
+    countEl.textContent = `${num} / ${tot}`;
+    if (progressFill) progressFill.style.width = `${((index + 1) / total) * 100}%`;
+    prevBtn.setAttribute('aria-disabled', String(index === 0));
+    nextBtn.setAttribute('aria-disabled', String(index === total - 1));
+
+    const heading = slides[index].querySelector('h1, h2');
+    if (heading) {
+      document.title = `${num}. ${heading.textContent.replace(/\s+/g, ' ').trim()} | 캠퍼스브릿지 기획안`;
+      if (announce) liveEl.textContent = `${total}장 중 ${index + 1}장: ${heading.textContent.trim()}`;
+    }
+    if (slides[index].querySelector('.tr-dither')) {
+      requestAnimationFrame(drawDithers);
+    }
+    if (slides[index].querySelector('[data-count]')) {
+      runCountUp(slides[index]);
+    }
+  };
+
+  anchors.forEach(b => b.addEventListener('click', () => goTo(Number(b.dataset.goto))));
+  prevBtn.addEventListener('click', () => goTo(index - 1));
+  nextBtn.addEventListener('click', () => goTo(index + 1));
+
+  let downX = 0, downY = 0;
+  deck.addEventListener('mousedown', e => {
+    downX = e.clientX;
+    downY = e.clientY;
+  });
+  deck.addEventListener('click', e => {
+    if (e.target.closest('a,button')) return;
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+    const sel = window.getSelection && window.getSelection().toString();
+    if (sel && sel.trim().length > 0) return;
+    if (index < total - 1) goTo(index + 1);
+  });
+
+  /* 8장 의사결정 체크 토글 + 실시간 확인 카운트 */
+  const checkBtns = [...document.querySelectorAll('.check-btn')];
+  const syncCheckCount = () => {
+    const done = checkBtns.filter(b => b.getAttribute('aria-pressed') === 'true').length;
+    if (checkStatusEl) {
+      checkStatusEl.textContent = `확인 ${done} / ${checkBtns.length}`;
+      checkStatusEl.classList.toggle('is-done', done === checkBtns.length);
+    }
+  };
+  checkBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!on));
+      syncCheckCount();
+    });
+  });
+
+  /* 마우스 3D 패럴랙스 (현재 슬라이드 3D 에셋 입체 반응) */
+  if (!reducedMotion) {
+    window.addEventListener('mousemove', e => {
+      const active = slides[index];
+      if (!active) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      active.querySelectorAll('.art-tilt').forEach(el => {
+        const amp = Number(el.dataset.tilt) || 16;
+        el.style.transform = `rotateY(${(nx * 10).toFixed(2)}deg) rotateX(${(-ny * 8).toFixed(2)}deg) translate3d(${(nx * amp).toFixed(1)}px, ${(ny * amp * 0.7).toFixed(1)}px, 0)`;
+      });
+    }, { passive: true });
+  }
+
+  const toggleFull = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  };
+  fullBtn.addEventListener('click', toggleFull);
+
+  const doPrint = () => { drawDithers(); window.print(); };
+  printBtn.addEventListener('click', doPrint);
+  if (printEndBtn) printEndBtn.addEventListener('click', doPrint);
+
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    const inCtrl = tag === 'BUTTON' || tag === 'A' || tag === 'INPUT';
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !inCtrl)) {
+      e.preventDefault();
+      goTo(index + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goTo(index - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goTo(total - 1);
+    } else if (/^[1-9]$/.test(e.key) && !inCtrl) {
+      e.preventDefault();
+      goTo(Number(e.key) - 1);
+    } else if (e.key === '0' && !inCtrl) {
+      e.preventDefault();
+      goTo(9);
+    } else if ((e.key === 'f' || e.key === 'F') && !inCtrl) {
+      e.preventDefault();
+      toggleFull();
+    }
+  });
+
+  let sx = 0, sy = 0;
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!sx) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    sx = 0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx < 0) goTo(index + 1);
+      else goTo(index - 1);
+    }
+  }, { passive: true });
+
+  let idleTimer;
+  const wake = () => {
+    document.body.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => document.body.classList.add('idle'), 2600);
+  };
+  ['mousemove', 'mousedown', 'keydown', 'touchstart'].forEach(ev =>
+    window.addEventListener(ev, wake, { passive: true })
+  );
+  wake();
+
+  goTo(0, { announce: false });
+  requestAnimationFrame(drawDithers);
+})();
+</script>
+</body>
+</html>
