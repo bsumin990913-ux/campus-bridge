@@ -359,8 +359,6 @@ i,em{font-style:normal}
 .tr-fig-text{flex-direction:column;align-items:flex-end;gap:10px}
 .tr-word{font-size:clamp(2.5rem,1.2rem + 4vw,5.25rem);font-weight:700;line-height:1.1;letter-spacing:-.04em;text-align:right}
 .tr-hold{font-size:.875rem;color:#b9c8f0}
-.js .tr-fig{clip-path:inset(0 100% 0 0);transition:clip-path 1s var(--io) var(--reveal-delay)}
-.js .tr-fig.is-in{clip-path:inset(0 0 0 0)}
 .tr-note{margin-top:32px;font-size:1rem;color:#d5e0ff}
 .tr-note small{font-size:.875rem;color:#b9c8f0}
 
@@ -522,7 +520,72 @@ i,em{font-style:normal}
   .up{right:14px;bottom:14px;width:48px;height:48px}
 }
 @media(prefers-reduced-motion:reduce){
-  .pb-bg,.pb-quote,.pb-target,.tr-fig,.fq-a,.fq-icon{transition:none!important}
+  .pb-bg,.pb-quote,.pb-target,.pb-shape,.pb-draw,.tr-dither,.fq-a,.fq-icon{transition:none!important}
+  .pb-shape,.pb-draw{translate:none!important}
   .ft-flex{transform:none!important}
   .pc-card{transform:none}
+}
+
+/* ---------- 구역별 에셋 ---------- */
+/* 고민 카드: 직접 그린 선화 + 뒤 색 도형. 방식은 mindmarket /timeline/ (folder.svg + folder-shape.svg, data-scroll-speed .02~.05, 768px 이하 고정) */
+.pb-grid{margin-top:clamp(4rem,3rem + 3vw,5.5rem)}
+.pb-shape,.pb-draw{position:absolute;z-index:1;pointer-events:none;translate:0 var(--py,0px)}
+.pb-draw{top:calc(-1 * clamp(46px,4.4vw,66px));right:clamp(14px,1.8vw,28px);width:clamp(86px,7.6vw,112px);scale:1;rotate:0deg;transition:scale .8s var(--bounce),rotate .8s var(--bounce);transition-delay:calc(var(--stagger,0)*80ms + .55s)}
+.pb-shape{top:calc(-1 * clamp(30px,2.6vw,40px));right:calc(clamp(14px,1.8vw,28px) + clamp(28px,2.6vw,40px));width:clamp(78px,6.8vw,100px);scale:1;transition:scale .8s var(--bounce);transition-delay:calc(var(--stagger,0)*80ms + .4s)}
+.pb-shape svg,.pb-draw svg{display:block;width:100%;height:auto;overflow:visible}
+.pb-shape path{fill:var(--shape)}
+.pb-univ{--shape:var(--blue)}
+.pb-corp{--shape:var(--navy)}
+.pb-stud{--shape:var(--blue)}
+.js .pb:not(.is-in) .pb-draw{scale:0;rotate:-14deg}
+.js .pb:not(.is-in) .pb-shape{scale:0}
+@media(hover:hover){
+  .pb.is-in .pb-card:hover .pb-draw{rotate:-6deg;transition-delay:0s;transition-duration:.4s}
+}
+
+/* 운영사: smarthr .capital 의 망점(ordered dithering) 띠와 숫자 드러남. 색만 네이비 → 파랑 */
+.tr{--dither-dot-size:3px}
+.tr-cell{position:relative}
+.tr-cell>:not(.tr-dither){position:relative;z-index:1}
+.tr-dither{position:absolute;left:0;right:0;bottom:0;z-index:0;width:100%;height:clamp(150px,46%,320px);opacity:0;transition:opacity .6s var(--io)}
+.tr-dither.is-drawn{opacity:1}
+.tr-fig.is-pending{visibility:hidden}
+.tr-fig.is-revealing{-webkit-mask-image:var(--halftone-reveal-mask);mask-image:var(--halftone-reveal-mask);-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;-webkit-mask-size:calc(2 * var(--halftone-reveal-band)) calc(8 * var(--dither-dot-size));mask-size:calc(2 * var(--halftone-reveal-band)) calc(8 * var(--dither-dot-size))}
+
+/* 문의 제목: mindmarket /contact-us/ .underline-wave.-wave-large */
+.ct-wave{--wave-h:35px;--wave-w:108px;--wave-b:-32px;--wave-svg:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 34.4'><path d='M0,9.8c27,0,27,14.7,54,14.7s27-14.7,54-14.7' fill='none' stroke='black' stroke-width='18'/></svg>");position:relative;display:inline-block;text-decoration:none}
+.ct-wave::after{content:"";position:absolute;left:.08em;right:-.05em;bottom:var(--wave-b);height:var(--wave-h);background:var(--blue);-webkit-mask-image:var(--wave-svg);mask-image:var(--wave-svg);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:var(--wave-w) var(--wave-h);mask-size:var(--wave-w) var(--wave-h);animation:ct-wave 3s linear infinite paused}
+.ct-title.is-in .ct-wave::after{animation-play-state:running}
+@keyframes ct-wave{from{-webkit-mask-position:0 100%;mask-position:0 100%}to{-webkit-mask-position:calc(-1 * var(--wave-w)) 100%;mask-position:calc(-1 * var(--wave-w)) 100%}}
+@media(min-width:1400px){.ct-wave{--wave-h:46px;--wave-w:144px;--wave-b:-30px;--wave-svg:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 46'><path d='M0,13c36.1,0,36.1,19.8,72.3,19.8s36.1-19.8,72.3-19.8' fill='none' stroke='black' stroke-width='24'/></svg>")}}
+@media(max-width:699px){.ct-wave{--wave-h:20px;--wave-w:64px;--wave-b:-20px;--wave-svg:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 20'><path d='M0,5.7c16,0,16,8.8,32.1,8.8s16-8.8,32.1-8.8' fill='none' stroke='black' stroke-width='10'/></svg>")}}
+.ct-desc{margin-top:clamp(36px,1.5rem + 1.6vw,52px)}
+
+/* 핵심 기능: 화면 예시 뒤 휴대폰 틀 + 떠 있는 알림 조각 */
+.ft-visual{position:relative}
+.ft-device{position:relative;max-width:400px;margin-inline:auto;padding:12px}
+.ft-frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ft-device::after{content:"";position:absolute;top:24px;left:50%;width:88px;height:24px;border-radius:12px;background:var(--ink);transform:translateX(-50%)}
+.ft-device .ft-phone{position:relative;max-width:none;padding-top:54px;border-radius:38px}
+.ft-chip{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;max-width:min(300px,84%);padding:12px 20px 12px 12px;border-radius:16px;background:#fff;box-shadow:0 18px 40px rgba(10,34,96,.2);color:var(--ink);font-size:15px;line-height:1.35;animation:ft-float 5s ease-in-out infinite}
+.ft-chip-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;flex:none}
+.ft-chip b{display:block;font-weight:700}
+.ft-chip small{display:block;font-size:13.5px;color:var(--soft)}
+.ft-chip-a{top:-30px;left:-8%}
+.ft-chip-b{bottom:-28px;right:-6%;animation-delay:-2.5s}
+.ft-2 .ft-chip-a{top:-34px;left:auto;right:-4%}
+.ft-3 .ft-chip-b{bottom:-30px;right:-4%}
+@keyframes ft-float{50%{transform:translateY(-8px)}}
+
+@media(max-width:1000px){
+  .pb-grid{gap:56px}
+}
+@media(max-width:820px){
+  .ft-chip-a,.ft-2 .ft-chip-a{left:0;right:auto}
+  .ft-chip-b,.ft-3 .ft-chip-b{right:0}
+  .ft-chip-a{top:-30px}
+  .ft-2 .ft-chip-a{top:-30px;left:auto;right:0}
+}
+@media(max-width:767px){
+  .tr{--dither-dot-size:2px}
 }
