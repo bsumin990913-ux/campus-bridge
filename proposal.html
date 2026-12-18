@@ -286,9 +286,6 @@ img{display:block;max-width:100%}
   filter:drop-shadow(0 24px 40px rgba(0,120,255,.28));
 }
 
-[data-slide="11"] .art-stage{position:relative;z-index:1}
-[data-slide="11"] .head-art{width:270px;height:254px;margin:0 0 -62px}
-
 .foot-note{
   font-size:19px;
   line-height:1.5;
@@ -404,7 +401,7 @@ img{display:block;max-width:100%}
 }
 .cover-visual img{
   width:580px;
-  height:432px;
+  height:390px;
   object-fit:contain;
   filter:drop-shadow(0 28px 48px rgba(0,120,255,.32));
 }
@@ -717,13 +714,6 @@ img{display:block;max-width:100%}
 .map-down span{position:relative;transform:translateX(80px);white-space:nowrap}
 .n-stud{grid-column:2 / 5;flex-direction:row;align-items:center;justify-content:center;gap:36px}
 .n-stud h3{margin:0}
-/* 역할별 물건: 칸 오른쪽 위로 걸쳐 놓음 */
-.map-node{position:relative}
-.map-art{position:absolute;right:22px;bottom:calc(100% - 78px);filter:drop-shadow(0 18px 26px rgba(0,0,0,.28))}
-.map-art img{display:block;width:auto;height:250px}
-.n-stud{justify-content:flex-start;padding-left:56px}
-.n-stud .map-art{right:56px;bottom:24px}
-.n-stud .map-art img{height:236px}
 
 /* 왜 필요한가 */
 .why-def{display:flex;align-items:center;gap:48px;padding:30px 40px;border-radius:8px;background:var(--doosan-dark);color:#fff}
@@ -1024,7 +1014,7 @@ body.idle .hud{opacity:0;pointer-events:none}
         <div class="cover-side">
           <div class="cover-visual art-stage">
             <div class="art-tilt" data-tilt="16">
-              <img class="art-float is-slow" src="assets/3d-cover.png" alt="회사의 할 일 목록판, 학교의 승인 서류함, 학생의 QR 출근 체크 휴대폰" width="580" height="432">
+              <img class="art-float is-slow" src="assets/3d-bridge.png" alt="대학과 기업, 대학생을 연결하는 캠퍼스브릿지 3D 조형" width="580" height="390">
             </div>
           </div>
           <aside class="cover-block" data-stagger="2">
@@ -1090,13 +1080,13 @@ body.idle .hud{opacity:0;pointer-events:none}
           
         </div>
         <div class="map-grid">
-          <article class="map-node n-corp" data-stagger="1"><div class="map-art art-stage" aria-hidden="true"><img class="art-float" src="assets/3d-tasks.png" alt=""></div><h3>회사</h3><p>맡길 일을 올리고<br>실습생을 뽑음</p></article>
+          <article class="map-node n-corp" data-stagger="1"><h3>회사</h3><p>맡길 일을 올리고<br>실습생을 뽑음</p></article>
           <div class="map-line" aria-hidden="true"><span>공고 · 선발</span></div>
           <div class="map-hub" data-stagger="2"><b>캠퍼스브릿지</b><span>실습 연결 · 관리 사이트</span></div>
           <div class="map-line" aria-hidden="true"><span>승인 · 현황</span></div>
-          <article class="map-node n-univ" data-stagger="3"><div class="map-art art-stage" aria-hidden="true"><img class="art-float" src="assets/3d-approve.png" alt=""></div><h3>학교</h3><p>계약을 승인하고<br>학점을 처리함</p></article>
+          <article class="map-node n-univ" data-stagger="3"><h3>학교</h3><p>계약을 승인하고<br>학점을 처리함</p></article>
           <div class="map-down" aria-hidden="true"><span>지원 · 일지</span></div>
-          <article class="map-node n-stud" data-stagger="4"><div class="map-art art-stage" aria-hidden="true"><img class="art-float" src="assets/3d-qr.png" alt=""></div><h3>학생</h3><p>회사를 골라 지원하고 실습 후 학점을 받음</p></article>
+          <article class="map-node n-stud" data-stagger="4"><h3>학생</h3><p>회사를 골라 지원하고 실습 후 학점을 받음</p></article>
         </div>
         
       </div>
@@ -1355,7 +1345,7 @@ body.idle .hud{opacity:0;pointer-events:none}
             <p class="section-badge">돈은 누가 내나</p>
             <h2 class="section-heading" id="s6-title">처음에는 학교가 이용료를 내는 방식을 제안합니다.</h2>
           </div>
-          <div class="art-stage" data-a="2"><div class="art-tilt" data-tilt="14"><img class="head-art art-float" src="assets/3d-fee.png" alt="" width="270" height="254"></div></div>
+          <div class="art-stage" data-a="2"><div class="art-tilt" data-tilt="14"><img class="head-art art-float" src="assets/3d-growth.png" alt="" width="228" height="208"></div></div>
         </div>
         <div class="pay-grid">
           <article class="pay-card is-blue" data-stagger="1"><h3>학교</h3><b>이용료 냄</b><p>학기나 1년 단위로 계약</p></article>
