@@ -552,15 +552,6 @@ i,em{font-style:normal}
 .tr-fig.is-pending{visibility:hidden}
 .tr-fig.is-revealing{-webkit-mask-image:var(--halftone-reveal-mask);mask-image:var(--halftone-reveal-mask);-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y;-webkit-mask-size:calc(2 * var(--halftone-reveal-band)) calc(8 * var(--dither-dot-size));mask-size:calc(2 * var(--halftone-reveal-band)) calc(8 * var(--dither-dot-size))}
 
-/* 문의 제목: mindmarket /contact-us/ .underline-wave.-wave-large */
-.ct-wave{--wave-h:35px;--wave-w:108px;--wave-b:-32px;--wave-svg:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 34.4'><path d='M0,9.8c27,0,27,14.7,54,14.7s27-14.7,54-14.7' fill='none' stroke='black' stroke-width='18'/></svg>");position:relative;display:inline-block;text-decoration:none}
-.ct-wave::after{content:"";position:absolute;left:.08em;right:-.05em;bottom:var(--wave-b);height:var(--wave-h);background:var(--blue);-webkit-mask-image:var(--wave-svg);mask-image:var(--wave-svg);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:var(--wave-w) var(--wave-h);mask-size:var(--wave-w) var(--wave-h);animation:ct-wave 3s linear infinite paused}
-.ct-title.is-in .ct-wave::after{animation-play-state:running}
-@keyframes ct-wave{from{-webkit-mask-position:0 100%;mask-position:0 100%}to{-webkit-mask-position:calc(-1 * var(--wave-w)) 100%;mask-position:calc(-1 * var(--wave-w)) 100%}}
-@media(min-width:1400px){.ct-wave{--wave-h:46px;--wave-w:144px;--wave-b:-30px;--wave-svg:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 144 46'><path d='M0,13c36.1,0,36.1,19.8,72.3,19.8s36.1-19.8,72.3-19.8' fill='none' stroke='black' stroke-width='24'/></svg>")}}
-@media(max-width:699px){.ct-wave{--wave-h:20px;--wave-w:64px;--wave-b:-20px;--wave-svg:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 20'><path d='M0,5.7c16,0,16,8.8,32.1,8.8s16-8.8,32.1-8.8' fill='none' stroke='black' stroke-width='10'/></svg>")}}
-.ct-desc{margin-top:clamp(36px,1.5rem + 1.6vw,52px)}
-
 /* 핵심 기능: 화면 예시 뒤 휴대폰 틀 + 떠 있는 알림 조각 */
 .ft-visual{position:relative}
 .ft-device{position:relative;max-width:400px;margin-inline:auto;padding:12px}

@@ -154,8 +154,6 @@
     dithers.filter(c => c.classList.contains('is-drawn')).forEach(drawDither);
   });
 
-  /* 문의 제목 물결 밑줄: 화면에 들어오면 흐르기 시작 */
-  onceIn($$('.ct-title'));
 
   /* 스크롤 연동: 기능 면 겹침, 도입 길 그리기 */
   const panels = $$('.ft-panel');
