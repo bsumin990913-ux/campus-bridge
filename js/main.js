@@ -15,17 +15,17 @@
     if (e.key === 'Escape' && nav.classList.contains('is-open')) { setMenu(false); toggle.focus(); }
   });
 
-  /* 첫 화면: 대학, 기업, 학생 순서로 서명이 끝나면 표와 집계도 함께 바뀐다 */
+  /* 첫 화면: 기업과 학생이 서명하고 대학이 승인하면 표와 집계도 함께 바뀐다 */
   const sign = $('[data-sign]');
   const setStep = n => {
     sign.dataset.step = n;
     $$('li', sign).forEach((li, i) => li.classList.toggle('done', i < n));
     const done = n === 3;
-    $('[data-sign-label]').textContent = done ? '협약 완료' : `${n} / 3 서명`;
+    $('[data-sign-label]').textContent = done ? '협약 완료' : n === 2 ? '승인 대기' : `${n} / 2 서명`;
     $('[data-sign-count]').textContent = done ? 46 : 45;
     $('[data-sign-left]').textContent = done ? 2 : 3;
     const st = $('[data-sign-state]');
-    st.textContent = done ? '완료' : '서명 중';
+    st.textContent = done ? '완료' : n === 2 ? '승인 대기' : '서명 중';
     st.classList.toggle('st-wait', !done);
   };
   if (still) setStep(3);

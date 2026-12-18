@@ -123,6 +123,8 @@ i,em{font-style:normal}
 .hr-sign li em::after{content:"서명 대기"}
 .hr-sign li.done em{padding:calc(3*var(--px)) calc(11*var(--px));border-radius:99px;background:var(--blue);color:#fff}
 .hr-sign li.done em::after{content:"서명 완료"}
+.hr-sign li.is-approve em::after{content:"승인 대기"}
+.hr-sign li.is-approve.done em::after{content:"승인 완료"}
 .hr-sign[data-step="1"] .hr-sign-bar i:nth-child(-n+1),.hr-sign[data-step="2"] .hr-sign-bar i:nth-child(-n+2),.hr-sign[data-step="3"] .hr-sign-bar i{background-size:100% 100%,auto}
 @media(prefers-reduced-motion:no-preference){
   @supports(animation-timeline:scroll()){
@@ -312,7 +314,7 @@ i,em{font-style:normal}
 .ft-3 .ft-text{color:#d5e0ff}
 /* 화면 예시 : 바깥 상자 하나, 안쪽은 선으로만 나눈다 */
 .ft-phone,.ft-list,.ft-profile{display:flex;flex-direction:column;padding:clamp(20px,2vw,28px);border-radius:12px;background:#F2F4FA;color:var(--ink);font-size:16px;line-height:1.45}
-.ft-2 .ft-list{background:#fff}
+.ft-2 .ft-phone{background:#fff}
 .ft-3 .ft-profile{background:#fff}
 .ft-phone{max-width:380px;margin-inline:auto;border-radius:28px}
 .ft-phone-top,.ft-list-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
@@ -532,6 +534,8 @@ i,em{font-style:normal}
 .pb-shape,.pb-draw{position:absolute;z-index:1;pointer-events:none;translate:0 var(--py,0px)}
 .pb-draw{top:calc(-1 * clamp(46px,4.4vw,66px));right:clamp(14px,1.8vw,28px);width:clamp(86px,7.6vw,112px);scale:1;rotate:0deg;transition:scale .8s var(--bounce),rotate .8s var(--bounce);transition-delay:calc(var(--stagger,0)*80ms + .55s)}
 .pb-shape{top:calc(-1 * clamp(30px,2.6vw,40px));right:calc(clamp(14px,1.8vw,28px) + clamp(28px,2.6vw,40px));width:clamp(78px,6.8vw,100px);scale:1;transition:scale .8s var(--bounce);transition-delay:calc(var(--stagger,0)*80ms + .4s)}
+.pb-3d{top:calc(-1 * clamp(64px,6vw,92px));width:clamp(118px,10.4vw,154px)}
+.pb-3d img{display:block;width:100%;height:auto}
 .pb-shape svg,.pb-draw svg{display:block;width:100%;height:auto;overflow:visible}
 .pb-shape path{fill:var(--shape)}
 .pb-univ{--shape:var(--blue)}
@@ -564,7 +568,6 @@ i,em{font-style:normal}
 .ft-chip small{display:block;font-size:13.5px;color:var(--soft)}
 .ft-chip-a{top:-30px;left:-8%}
 .ft-chip-b{bottom:-28px;right:-6%;animation-delay:-2.5s}
-.ft-2 .ft-chip-a{top:-34px;left:auto;right:-4%}
 .ft-3 .ft-chip-b{bottom:-30px;right:-4%}
 @keyframes ft-float{50%{transform:translateY(-8px)}}
 
@@ -572,11 +575,20 @@ i,em{font-style:normal}
   .pb-grid{gap:56px}
 }
 @media(max-width:820px){
-  .ft-chip-a,.ft-2 .ft-chip-a{left:0;right:auto}
+  .ft-chip-a{left:0;right:auto}
   .ft-chip-b,.ft-3 .ft-chip-b{right:0}
   .ft-chip-a{top:-30px}
-  .ft-2 .ft-chip-a{top:-30px;left:auto;right:0}
 }
 @media(max-width:767px){
   .tr{--dither-dot-size:2px}
+}
+
+/* 제공 시기 표시 */
+.sv-item .sv-phase{margin:0 0 6px;font-size:1rem;font-weight:600;color:var(--blue)}
+.sv-panel-note{margin:-12px 0 24px;font-size:1rem;color:#d5e0ff}
+
+/* 목록 화면 예시 위 알림: 제목 글자를 가리지 않게 올림 */
+.ft-1 .ft-chip-a,.ft-3 .ft-chip-a{top:-52px}
+@media (max-width:768px){
+  .ft-1 .ft-visual,.ft-3 .ft-visual{margin-top:36px}
 }
