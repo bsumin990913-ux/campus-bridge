@@ -66,4 +66,73 @@
     const field = $('#contact [name="org"]');
     if (field) field.value = a.dataset.orgLink;
   }));
+
+  /* 첫 화면 버튼: 문의 내용 첫 줄을 채운다 */
+  const msg = $('#ct-msg');
+  $$('[data-ask]').forEach(a => a.addEventListener('click', () => {
+    if (msg && !msg.value.trim()) msg.value = a.dataset.ask === '소개서 요청' ? '소개서를 받고 싶습니다.\n' : '';
+  }));
+
+  /* 한 번 화면에 들어오면 클래스를 붙인다 */
+  const onceIn = (els, opt = {}) => {
+    if (still || !('IntersectionObserver' in window)) return els.forEach(el => el.classList.add('is-in'));
+    const io = new IntersectionObserver(list => list.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), opt);
+    els.forEach(el => io.observe(el));
+  };
+
+  /* 고민 카드: 색 면이 펼쳐지고, 누르면 해당 소속 탭을 연다 */
+  onceIn($$('.pb'), { threshold: .25 });
+  $$('[data-org-tab]').forEach(a => a.addEventListener('click', () => selectOrg(a.dataset.orgTab)));
+
+  /* 운영사 숫자: 왼쪽에서 오른쪽으로 드러남 (smarthr 은 0px 0px -10% 0px) */
+  onceIn($$('.tr-fig'), { rootMargin: '0px 0px -10% 0px' });
+
+  /* 스크롤 연동: 기능 면 겹침, 도입 길 그리기 */
+  const panels = $$('.ft-panel'), track = $('.pc-track');
+  const clamp01 = v => Math.min(1, Math.max(0, v));
+  const fitSticky = () => panels.forEach(p => { p.style.top = Math.min(0, innerHeight - p.offsetHeight) + 'px'; });
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const vh = innerHeight;
+    if (!still) panels.forEach((p, i) => {
+      if (!i) return;
+      const top = p.getBoundingClientRect().top;
+      /* doosan: 다음 면이 yPercent 45 에서 0 으로 올라옴 */
+      const k = 1 - clamp01((vh - top) / vh);
+      p.firstElementChild.style.transform = k ? `translate3d(0,${(k * 45).toFixed(2)}%,0)` : '';
+    });
+    if (track && !still) {
+      const r = track.getBoundingClientRect();
+      track.style.setProperty('--p', clamp01((vh * .9 - r.top) / (r.height * .9)).toFixed(3));
+    }
+    $('.up').classList.toggle('is-on', scrollY > vh);
+  };
+  const ask = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
+  if (track && !still) track.style.setProperty('--p', 0);
+  fitSticky();
+  onScroll();
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', () => { fitSticky(); ask(); });
+
+  /* 자주 묻는 질문: 높이를 0fr 에서 1fr 로 */
+  $$('.fq-q').forEach(b => b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open));
+    b.closest('.fq-item').classList.toggle('is-open', open);
+  }));
+
+  /* 문의 폼: 접수 주소가 정해지기 전이라 보내지 않고 안내만 한다 */
+  const form = $('.ct-form'), status = $('.ct-status');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = $$('[required]', form).filter(f => f.type === 'checkbox' ? !f.checked : !f.value.trim());
+    $$('[required]', form).forEach(f => f.setAttribute('aria-invalid', String(bad.includes(f))));
+    status.classList.toggle('is-error', bad.length > 0);
+    if (bad.length) { status.textContent = '표시(*)한 항목을 입력해 주세요.'; bad[0].focus(); return; }
+    status.textContent = '시안 화면이라 아직 접수되지 않습니다. 접수 주소가 정해지면 연결합니다.';
+  });
+  $$('[required]', form).forEach(f => f.addEventListener('input', () => f.removeAttribute('aria-invalid')));
 })();
